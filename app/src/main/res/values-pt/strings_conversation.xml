@@ -21,4 +21,11 @@
     <string name="conversation_refining">Refinando a transcrição…</string>
     <string name="conversation_refine_fallback">A transcrição original será usada.</string>
     <string name="conversation_audio_level">Nível do microfone</string>
+    <string name="conversation_correction">Corrigir esta fala</string>
+    <string name="conversation_correction_hint">Mantenha o microfone pressionado e diga o que deve ser corrigido.</string>
+    <string name="conversation_correcting">Atualizando a fala…</string>
+    <string name="conversation_correction_no_ai">Configure um provedor de IA nas configurações do BiBi.</string>
+    <string name="conversation_correction_failed">Não foi possível atualizar a fala. Tente novamente.</string>
+    <string name="conversation_correction_unchanged">O texto continua igual. Diga com mais detalhes o que deve ser corrigido.</string>
+    <string name="conversation_correction_close">Fechar</string>
 </resources>

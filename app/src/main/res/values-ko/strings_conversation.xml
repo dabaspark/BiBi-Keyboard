@@ -21,4 +21,11 @@
     <string name="conversation_refining">음성 인식 결과를 다듬는 중…</string>
     <string name="conversation_refine_fallback">원래 음성 인식 결과를 사용합니다.</string>
     <string name="conversation_audio_level">마이크 입력 레벨</string>
+    <string name="conversation_correction">이 발언 수정</string>
+    <string name="conversation_correction_hint">마이크를 길게 누르고 어떻게 고칠지 말해 주세요.</string>
+    <string name="conversation_correcting">발언을 수정하는 중…</string>
+    <string name="conversation_correction_no_ai">BiBi 설정에서 AI 제공업체를 설정해 주세요.</string>
+    <string name="conversation_correction_failed">발언을 수정하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="conversation_correction_unchanged">내용이 바뀌지 않았어요. 어떻게 고칠지 더 자세히 말해 주세요.</string>
+    <string name="conversation_correction_close">닫기</string>
 </resources>

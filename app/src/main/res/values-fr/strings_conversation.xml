@@ -21,4 +21,11 @@
     <string name="conversation_refining">Amélioration de la transcription…</string>
     <string name="conversation_refine_fallback">La transcription d’origine est utilisée.</string>
     <string name="conversation_audio_level">Niveau du microphone</string>
+    <string name="conversation_correction">Corriger ce message</string>
+    <string name="conversation_correction_hint">Maintenez le micro enfoncé et dites ce qu’il faut corriger.</string>
+    <string name="conversation_correcting">Mise à jour du message…</string>
+    <string name="conversation_correction_no_ai">Configurez un fournisseur d’IA dans les paramètres de BiBi.</string>
+    <string name="conversation_correction_failed">Impossible de mettre à jour le message. Réessayez.</string>
+    <string name="conversation_correction_unchanged">Le texte est resté identique. Précisez ce qu’il faut corriger.</string>
+    <string name="conversation_correction_close">Fermer</string>
 </resources>

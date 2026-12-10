@@ -50,9 +50,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CompareArrows
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.UnfoldMore
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -60,6 +62,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -106,6 +109,8 @@ import com.brycewg.asrkb.store.Prefs
 import com.brycewg.asrkb.ui.settings.compose.components.SettingsDetailScaffold
 import com.brycewg.asrkb.ui.settings.compose.core.BibiUiMode
 import com.brycewg.asrkb.ui.settings.compose.core.LocalSettingsHapticTap
+import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Correction
+import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.CorrectionPhase
 import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Highlight
 import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Notice
 import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Phase
@@ -209,7 +214,18 @@ internal fun TranslateConversationScreen(
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 val visibleMessages = state.messages.filter { it.original.isNotBlank() }
                 if (visibleMessages.isNotEmpty()) {
-                    ConversationTranscript(uiMode, languages, visibleMessages, state.highlight, viewModel::retryTranslation)
+                    ConversationTranscript(
+                        uiMode,
+                        languages,
+                        visibleMessages,
+                        state.highlight,
+                        state.voiceCorrectionEnabled &&
+                            state.messages.none {
+                                it.phase == Phase.Listening || it.phase == Phase.Finishing
+                            },
+                        viewModel::retryTranslation,
+                        viewModel::openCorrection
+                    )
                 }
             }
             val activeSide = state.activeSide
@@ -223,6 +239,85 @@ internal fun TranslateConversationScreen(
             }
         }
     }
+    state.correction?.let { correction ->
+        ConversationCorrectionDialog(
+            correction = correction,
+            amplitude = state.amplitude,
+            onClose = viewModel::closeCorrection,
+            onMicDown = { if (canRecord()) viewModel.startCorrectionRecording() else null },
+            onMicUp = viewModel::finishRecording,
+            onMicAction = { if (canRecord()) viewModel.toggleCorrectionRecording() }
+        )
+    }
+}
+
+@Composable
+private fun ConversationCorrectionDialog(
+    correction: Correction,
+    amplitude: Float,
+    onClose: () -> Unit,
+    onMicDown: () -> Long?,
+    onMicUp: (Long) -> Unit,
+    onMicAction: () -> Unit
+) {
+    val turn = correction.turn
+    val languages = rememberConversationLanguages(turn.source, turn.target)
+    val phase = correction.phase
+    val status = when (phase) {
+        CorrectionPhase.Ready -> correction.messageRes
+        CorrectionPhase.Listening -> null
+        CorrectionPhase.Finishing -> R.string.conversation_finishing
+        CorrectionPhase.Updating -> R.string.conversation_correcting
+    }
+    val tint = if (turn.side == Side.A) ConversationBlue else ConversationGreen
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { ConversationGuidance(BibiUiMode.Material, languages, R.string.conversation_correction, bold = true) },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(turn.original, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                ConversationGuidance(BibiUiMode.Material, languages, R.string.conversation_correction_hint)
+                val canUseMic = (phase == CorrectionPhase.Ready && status != R.string.conversation_correction_no_ai) ||
+                    phase == CorrectionPhase.Listening
+                if (canUseMic) {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        ConversationMicButton(
+                            color = tint,
+                            description = languages.microphoneDescription(turn.source),
+                            recordingDescription = languages.description(R.string.conversation_listening),
+                            active = phase == CorrectionPhase.Listening,
+                            amplitude = amplitude,
+                            onDown = onMicDown,
+                            onUp = onMicUp,
+                            onAction = onMicAction
+                        )
+                        ConversationAudioLevel(
+                            amplitude,
+                            tint,
+                            languages.description(R.string.conversation_audio_level)
+                        )
+                    }
+                }
+                if (status != null) {
+                    ConversationGuidance(
+                        BibiUiMode.Material,
+                        languages,
+                        status,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        secondary = true
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onClose) {
+                ConversationGuidance(BibiUiMode.Material, languages, R.string.conversation_correction_close)
+            }
+        }
+    )
 }
 
 @Composable
@@ -244,7 +339,9 @@ private fun ConversationTranscript(
     languages: ConversationLanguages,
     messages: List<Utterance>,
     highlight: Highlight?,
-    onRetry: (Long) -> Unit
+    showCorrection: Boolean,
+    onRetry: (Long) -> Unit,
+    onCorrect: (Long) -> Unit
 ) {
     val listState = rememberLazyListState()
     val lastMessage = messages.last()
@@ -280,7 +377,8 @@ private fun ConversationTranscript(
                 languages,
                 message,
                 highlight?.takeIf { it.turnId == message.id }?.revision,
-                onRetry
+                onCorrect = if (showCorrection && message.canCorrect) ({ onCorrect(message.id) }) else null,
+                onRetry = onRetry
             )
         }
     }
@@ -292,6 +390,7 @@ private fun ConversationCard(
     languages: ConversationLanguages,
     message: Utterance,
     highlightRevision: Long?,
+    onCorrect: (() -> Unit)?,
     onRetry: (Long) -> Unit
 ) {
     val tint = if (message.side == Side.A) ConversationBlue else ConversationGreen
@@ -303,14 +402,32 @@ private fun ConversationCard(
         Phase.TranslationFailed -> R.string.conversation_translation_failed
         Phase.Listening, Phase.Done -> null
     }
+    val shape = RoundedCornerShape(18.dp)
+    val correctionAction = if (onCorrect != null) {
+        val turnLanguages = rememberConversationLanguages(message.source, message.target)
+        Modifier.clickable(
+            role = Role.Button,
+            onClickLabel = turnLanguages.description(R.string.conversation_correction),
+            onClick = onCorrect
+        )
+    } else {
+        Modifier
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(tint.copy(alpha = 0.16f + emphasis), RoundedCornerShape(18.dp))
+            .clip(shape)
+            .background(tint.copy(alpha = 0.16f + emphasis))
+            .then(correctionAction)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        if (message.original.isNotBlank()) ConversationText(uiMode, message.original)
+        if (message.original.isNotBlank()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.weight(1f)) { ConversationText(uiMode, message.original) }
+                if (onCorrect != null) ConversationIcon(uiMode, Icons.Rounded.Edit, conversationSecondaryColor(uiMode), 16.dp)
+            }
+        }
         if (message.translation.isNotBlank()) {
             HorizontalDivider(color = tint.copy(alpha = 0.35f))
             ConversationText(uiMode, message.translation, bold = true)

@@ -108,6 +108,7 @@ internal object PrefsBackup {
         o.put(KEY_CONVERSATION_REFINE_MINIMUM_CHARS, conversationRefineMinimumChars)
         o.put(KEY_CONVERSATION_SHOW_LIVE_TEXT, conversationShowLiveText)
         o.put(KEY_CONVERSATION_LIVE_TEXT_DELAY, conversationLiveTextDelay)
+        o.put(KEY_CONVERSATION_VOICE_CORRECTION, conversationVoiceCorrection)
         o.put(KEY_POSTPROC_ENABLED, postProcessEnabled)
         o.put(KEY_POSTPROC_TYPEWRITER_ENABLED, postprocTypewriterEnabled)
         o.put(KEY_AI_EDIT_DEFAULT_TO_LAST_ASR, aiEditDefaultToLastAsr)
@@ -420,6 +421,7 @@ internal object PrefsBackup {
             optInt(KEY_CONVERSATION_REFINE_MINIMUM_CHARS)?.let { conversationRefineMinimumChars = it }
             optBool(KEY_CONVERSATION_SHOW_LIVE_TEXT)?.let { conversationShowLiveText = it }
             optInt(KEY_CONVERSATION_LIVE_TEXT_DELAY)?.let { conversationLiveTextDelay = it }
+            optBool(KEY_CONVERSATION_VOICE_CORRECTION)?.let { conversationVoiceCorrection = it }
             optBool(KEY_POSTPROC_ENABLED)?.let { postProcessEnabled = it }
             optBool(KEY_POSTPROC_TYPEWRITER_ENABLED)?.let { postprocTypewriterEnabled = it }
             optBool(KEY_HEADSET_MIC_PRIORITY_ENABLED)?.let { headsetMicPriorityEnabled = it }

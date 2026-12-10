@@ -79,6 +79,17 @@ internal fun TranslateConversationSettingsScreen(uiMode: BibiUiMode, onBack: () 
                     onValueChange = viewModel::setRefinementMinimumChars
                 )
             }
+            SettingsSectionContainer(uiMode = uiMode, titleRes = null) {
+                AiSwitchPreference(
+                    id = "conversation_voice_correction",
+                    titleRes = R.string.conversation_voice_correction,
+                    checked = state.voiceCorrectionEnabled,
+                    summaryRes = R.string.conversation_voice_correction_helper,
+                    index = 0,
+                    count = 1,
+                    onCheckedChange = viewModel::setVoiceCorrection
+                )
+            }
         }
     }
 }

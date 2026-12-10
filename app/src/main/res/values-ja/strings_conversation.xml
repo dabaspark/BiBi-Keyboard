@@ -27,4 +27,13 @@
     <string name="conversation_live_text_helper">テキストを表示しない間は、マイクの音量が表示されます。</string>
     <string name="conversation_live_text_delay">表示までの時間（秒）</string>
     <string name="conversation_live_text_delay_helper">すぐに表示するには 0 を入力してください。</string>
+    <string name="conversation_correction">この発言を修正</string>
+    <string name="conversation_correction_hint">マイクを押したまま、直したい箇所と正しい内容を話してください。</string>
+    <string name="conversation_correcting">発言を更新しています…</string>
+    <string name="conversation_correction_no_ai">BiBiの設定でAIサービスを設定してください。</string>
+    <string name="conversation_correction_failed">発言を更新できませんでした。もう一度お試しください。</string>
+    <string name="conversation_correction_unchanged">修正されませんでした。どこをどう直すか、詳しく話してください。</string>
+    <string name="conversation_correction_close">閉じる</string>
+    <string name="conversation_voice_correction">過去の発言を音声で修正</string>
+    <string name="conversation_voice_correction_helper">発言をタップして音声で修正します。</string>
 </resources>

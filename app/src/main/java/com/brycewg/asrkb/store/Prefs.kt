@@ -764,6 +764,10 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_CONVERSATION_LIVE_TEXT_DELAY, 0).coerceAtLeast(0)
         set(value) = sp.edit { putInt(KEY_CONVERSATION_LIVE_TEXT_DELAY, value.coerceAtLeast(0)) }
 
+    var conversationVoiceCorrection: Boolean
+        get() = sp.getBoolean(KEY_CONVERSATION_VOICE_CORRECTION, false)
+        set(value) = sp.edit { putBoolean(KEY_CONVERSATION_VOICE_CORRECTION, value) }
+
     var postProcessEnabled: Boolean
         get() = sp.getBoolean(KEY_POSTPROC_ENABLED, false)
         set(value) = sp.edit { putBoolean(KEY_POSTPROC_ENABLED, value) }

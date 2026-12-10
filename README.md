@@ -25,6 +25,8 @@ In **Conversation settings**, turn **Refine transcript with AI** on or off and s
 
 The **Service** setting applies to both conversation and regular dictation. The **Enable translation** switch controls automatic translation of regular dictation. The conversation page uses the language pair shown at the bottom of its screen.
 
+To fix a speech recognition mistake, turn on **Correct past turns by voice** in **Conversation settings**. Tap a completed turn, hold its microphone, and say what to change in the original language. For example, “I said husband, not wife.” BiBi sends the original transcript and your spoken correction to the provider in **AI Feature Settings**, then updates that turn and translates it again into its original target language. If the correction fails, you can try again from the same turn.
+
 To build the APK yourself, use JDK 21 and Android SDK platform `android-37.0`. Run `gradlew.bat :app:assembleDebug` on Windows or `./gradlew :app:assembleDebug` on macOS or Linux. Gradle writes the APK to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ---

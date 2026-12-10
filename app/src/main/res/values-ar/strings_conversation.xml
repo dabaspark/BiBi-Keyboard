@@ -27,4 +27,13 @@
     <string name="conversation_live_text_helper">يظهر مستوى الصوت عندما يكون النص مخفيًا.</string>
     <string name="conversation_live_text_delay">تأخير عرض النص (بالثواني)</string>
     <string name="conversation_live_text_delay_helper">أدخل 0 لعرض النص فورًا.</string>
+    <string name="conversation_correction">تصحيح هذه الرسالة</string>
+    <string name="conversation_correction_hint">اضغط مطولًا على الميكروفون وقل ما تريد تصحيحه.</string>
+    <string name="conversation_correcting">جارٍ تحديث الرسالة…</string>
+    <string name="conversation_correction_no_ai">اضبط مزوّد الذكاء الاصطناعي في إعدادات BiBi.</string>
+    <string name="conversation_correction_failed">تعذّر تحديث الرسالة. حاول مجددًا.</string>
+    <string name="conversation_correction_unchanged">لم يتغيّر النص. وضّح ما تريد تصحيحه.</string>
+    <string name="conversation_correction_close">إغلاق</string>
+    <string name="conversation_voice_correction">تصحيح الرسائل السابقة بالصوت</string>
+    <string name="conversation_voice_correction_helper">اضغط على رسالة لتصحيحها بالصوت.</string>
 </resources>

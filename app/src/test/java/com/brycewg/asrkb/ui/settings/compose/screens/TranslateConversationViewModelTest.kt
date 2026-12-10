@@ -327,8 +327,95 @@ class TranslateConversationViewModelTest {
         }
     }
 
+    @Test
+    fun spokenCorrectionUpdatesOnlyTheSelectedTurnInItsOriginalLanguagePair() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val corrections = mutableListOf<Triple<String, String, String>>()
+            val translations = mutableListOf<Triple<String, String, String>>()
+            val fixture = Fixture(correct = { transcript, instruction, source ->
+                corrections.add(Triple(transcript, instruction, source))
+                "My husband is here."
+            }) { _, text, source, target ->
+                translations.add(Triple(text, source, target))
+                "Translated: $text"
+            }
+            val vm = fixture.viewModel
+            fun record(text: String): Long {
+                val id = requireNotNull(vm.startRecording(Side.A))
+                vm.finishRecording(id)
+                fixture.engines.last().listener.onFinal(text)
+                runCurrent()
+                return id
+            }
+            val first = record("My wife is here.")
+            record("We just arrived.")
+            val second = vm.uiState.value.messages.last()
+            vm.openCorrection(first)
+            assertNull(vm.uiState.value.correction)
+
+            vm.setVoiceCorrection(true)
+            vm.selectLanguage(Side.A, "fr")
+            vm.selectLanguage(Side.B, "ar")
+            vm.openCorrection(first)
+            val correction = requireNotNull(vm.startCorrectionRecording())
+            assertNull(vm.startRecording(Side.B))
+            vm.finishRecording(correction)
+            fixture.engines.last().listener.onFinal("I meant husband, not wife.")
+            runCurrent()
+
+            assertEquals(listOf(Triple("My wife is here.", "I meant husband, not wife.", "en")), corrections)
+            assertEquals(Triple("My husband is here.", "en", "zh-Hans"), translations.last())
+            assertEquals(listOf("en", "en", "en"), fixture.sourceLanguages)
+            val state = vm.uiState.value
+            assertNull(state.correction)
+            assertEquals(listOf(first, second.id), state.messages.map { it.id })
+            assertEquals("My husband is here.", state.messages.first().original)
+            assertEquals("Translated: My husband is here.", state.messages.first().translation)
+            assertEquals(second, state.messages.last())
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun failedCorrectionTranslationKeepsTheSavedTurnAndAllowsRetry() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val fixture = Fixture(correct = { _, _, _ -> "My husband is here." }) { _, text, _, _ ->
+                check(!text.contains("husband"))
+                "Translated: $text"
+            }
+            val vm = fixture.viewModel
+            val first = requireNotNull(vm.startRecording(Side.A))
+            vm.finishRecording(first)
+            fixture.engines.last().listener.onFinal("My wife is here.")
+            runCurrent()
+            val saved = vm.uiState.value.messages.single()
+
+            vm.setVoiceCorrection(true)
+            vm.openCorrection(first)
+            val correction = requireNotNull(vm.startCorrectionRecording())
+            vm.finishRecording(correction)
+            fixture.engines.last().listener.onFinal("I meant husband.")
+            runCurrent()
+
+            assertEquals(saved, vm.uiState.value.messages.single())
+            assertEquals(R.string.conversation_correction_failed, vm.uiState.value.correction?.messageRes)
+            assertTrue(vm.startCorrectionRecording() != null)
+            vm.closeCorrection()
+            fixture.engines.last().listener.onFinal("Late result")
+            runCurrent()
+            assertNull(vm.uiState.value.correction)
+            assertEquals(saved, vm.uiState.value.messages.single())
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
     private class Fixture(
         refine: (suspend (String, String) -> String?)? = null,
+        correct: (suspend (String, String, String) -> String?)? = null,
         translate: suspend (TranslationVendor, String, String, String) -> String
     ) {
         private val context = ApplicationProvider.getApplicationContext<Context>()
@@ -340,6 +427,7 @@ class TranslateConversationViewModelTest {
             conversationRefineMinimumChars = 0
             conversationShowLiveText = true
             conversationLiveTextDelay = 0
+            conversationVoiceCorrection = false
         }
         val engines = mutableListOf<FakeEngine>()
         val sourceLanguages = mutableListOf<String>()
@@ -351,8 +439,9 @@ class TranslateConversationViewModelTest {
                 FakeEngine(listener).also(engines::add)
             },
             translate = translate,
-            canRefine = { refine != null },
-            refine = refine ?: { _, _ -> null }
+            canRefine = { refine != null || correct != null },
+            refine = refine ?: { text, _ -> text },
+            correct = correct ?: { _, _, _ -> null }
         )
     }
 

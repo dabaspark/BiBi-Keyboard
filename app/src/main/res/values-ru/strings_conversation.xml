@@ -21,4 +21,11 @@
     <string name="conversation_refining">Исправляем расшифровку…</string>
     <string name="conversation_refine_fallback">Используется исходная расшифровка.</string>
     <string name="conversation_audio_level">Уровень сигнала микрофона</string>
+    <string name="conversation_correction">Исправить реплику</string>
+    <string name="conversation_correction_hint">Удерживайте кнопку микрофона и скажите, что исправить.</string>
+    <string name="conversation_correcting">Реплика обновляется…</string>
+    <string name="conversation_correction_no_ai">Настройте поставщика ИИ в настройках BiBi.</string>
+    <string name="conversation_correction_failed">Не удалось обновить реплику. Попробуйте ещё раз.</string>
+    <string name="conversation_correction_unchanged">Текст не изменился. Уточните, что нужно исправить.</string>
+    <string name="conversation_correction_close">Закрыть</string>
 </resources>
