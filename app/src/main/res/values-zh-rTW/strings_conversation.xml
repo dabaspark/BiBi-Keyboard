@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_translate_conversation">對話翻譯</string>
-    <string name="conversation_empty_hint">按住下方麥克風說話，原文與譯文將顯示在這裡。</string>
+    <string name="conversation_hold_instruction">按住你的麥克風說話，放開以結束。</string>
+    <string name="conversation_language_mismatch">辨識到的語言與麥克風設定不符。請檢查語言後重試。</string>
+    <string name="conversation_refine_minimum">最短文字長度</string>
+    <string name="conversation_refine_minimum_helper">只計算文字和數字。輸入 0 可潤飾所有轉寫。</string>
     <string name="conversation_swap_languages">交換語言</string>
     <string name="conversation_mic_cd">%1$s麥克風</string>
     <string name="conversation_clear">清空對話</string>
@@ -14,12 +17,10 @@
     <string name="conversation_no_speech">未辨識到語音，請按住麥克風重試。</string>
     <string name="conversation_translation_failed">翻譯失敗，請檢查網路連線或已下載的語言包。</string>
     <string name="conversation_retry">重試翻譯</string>
-    <string name="conversation_settings">翻譯設定</string>
     <string name="conversation_recognition_failed">語音辨識失敗，請檢查語音辨識設定後重試。</string>
     <string name="conversation_transcribe_timeout">轉錄逾時，請按住麥克風重試。</string>
     <string name="conversation_options">對話設定</string>
     <string name="conversation_refine">使用 AI 潤飾轉寫</string>
-    <string name="conversation_ai_settings">AI 功能設定</string>
     <string name="conversation_refining">正在潤飾轉寫…</string>
     <string name="conversation_refine_fallback">AI 潤飾無法使用，將使用原始轉寫。</string>
 </resources>

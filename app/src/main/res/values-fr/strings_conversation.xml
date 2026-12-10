@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="conversation_empty_hint">Maintenez un microphone ci-dessous enfoncé et parlez. Vos paroles et leur traduction s’afficheront ici.</string>
+    <string name="conversation_hold_instruction">Maintenez votre microphone enfoncé pour parler. Relâchez pour terminer.</string>
+    <string name="conversation_language_mismatch">La langue parlée ne correspondait pas à celle du microphone. Vérifiez la langue et réessayez.</string>
     <string name="conversation_swap_languages">Intervertir les langues</string>
     <string name="conversation_mic_cd">Microphone pour %1$s</string>
     <string name="conversation_clear">Effacer la conversation</string>
-    <string name="conversation_settings">Paramètres de traduction</string>
     <string name="conversation_permission">Autorisez l’accès au microphone pour enregistrer la conversation.</string>
     <string name="conversation_listening">Écoute en cours… Relâchez pour terminer.</string>
     <string name="conversation_finishing">Finalisation de la transcription…</string>
@@ -18,7 +18,6 @@
     <string name="conversation_retry">Réessayer la traduction</string>
     <string name="conversation_options">Paramètres de conversation</string>
     <string name="conversation_refine">Affiner la transcription avec l’IA</string>
-    <string name="conversation_ai_settings">Paramètres des fonctions d’IA</string>
     <string name="conversation_refining">Amélioration de la transcription…</string>
     <string name="conversation_refine_fallback">Amélioration par IA indisponible. La transcription originale est utilisée.</string>
 </resources>

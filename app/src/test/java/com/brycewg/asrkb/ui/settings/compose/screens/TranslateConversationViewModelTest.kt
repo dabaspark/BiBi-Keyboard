@@ -59,18 +59,18 @@ class TranslateConversationViewModelTest {
             val right = requireNotNull(vm.startRecording(Side.B))
             vm.swapLanguages()
             vm.finishRecording(right)
-            fixture.engines.last().listener.onFinal("reply")
+            fixture.engines.last().listener.onFinal("你好")
             runCurrent()
             assertEquals(
                 listOf(
                     Triple("partial", "en", "zh-Hans"),
                     Triple("latest", "en", "zh-Hans"),
                     Triple("final", "en", "zh-Hans"),
-                    Triple("reply", "zh-Hans", "en")
+                    Triple("你好", "zh-Hans", "en")
                 ),
                 requests
             )
-            assertEquals("translated reply", vm.uiState.value.messages.last().translation)
+            assertEquals("translated 你好", vm.uiState.value.messages.last().translation)
             assertEquals(listOf("en", "zh-Hans"), fixture.sourceLanguages)
         } finally {
             Dispatchers.resetMain()
@@ -193,6 +193,51 @@ class TranslateConversationViewModelTest {
         }
     }
 
+    @Test
+    fun minimumCountsLettersAndDigitsAndRejectsUncorrectedWrongScript() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val polished = mutableListOf<String>()
+            val translated = mutableListOf<String>()
+            val fixture = Fixture(refine = { text, _ ->
+                polished.add(text)
+                null
+            }) { _, text, _, _ ->
+                translated.add(text)
+                text
+            }
+            val vm = fixture.viewModel
+            vm.setRefinementMinimumChars(4)
+
+            val short = requireNotNull(vm.startRecording(Side.A))
+            vm.finishRecording(short)
+            fixture.engines.last().listener.onFinal("Hi, 1!")
+            runCurrent()
+            assertTrue(polished.isEmpty())
+            assertEquals(listOf("Hi, 1!"), translated)
+
+            val mixed = requireNotNull(vm.startRecording(Side.A))
+            fixture.engines.last().listener.onPartial("Hello 你好")
+            runCurrent()
+            assertEquals("", vm.uiState.value.messages.last().original)
+            vm.finishRecording(mixed)
+            fixture.engines.last().listener.onFinal("Hello 你好")
+            runCurrent()
+            assertEquals(listOf("Hello 你好"), polished)
+            assertEquals(listOf("Hi, 1!"), translated)
+            assertEquals(Phase.RecognitionFailed, vm.uiState.value.messages.last().phase)
+
+            val exact = requireNotNull(vm.startRecording(Side.A))
+            vm.finishRecording(exact)
+            fixture.engines.last().listener.onFinal("Hi, 12!")
+            runCurrent()
+            assertEquals(listOf("Hello 你好", "Hi, 12!"), polished)
+            assertEquals(listOf("Hi, 1!", "Hi, 12!"), translated)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
     private class Fixture(
         refine: (suspend (String, String) -> String?)? = null,
         translate: suspend (TranslationVendor, String, String, String) -> String
@@ -203,6 +248,7 @@ class TranslateConversationViewModelTest {
             conversationTargetLanguage = "zh-Hans"
             translationVendor = TranslationVendor.Microsoft.id
             conversationRefineTranscript = true
+            conversationRefineMinimumChars = 0
         }
         val engines = mutableListOf<FakeEngine>()
         val sourceLanguages = mutableListOf<String>()

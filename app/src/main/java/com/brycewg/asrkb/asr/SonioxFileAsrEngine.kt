@@ -27,7 +27,8 @@ class SonioxFileAsrEngine(
     prefs: Prefs,
     listener: StreamingAsrEngine.Listener,
     onRequestDuration: ((Long) -> Unit)? = null,
-    httpClient: OkHttpClient? = null
+    httpClient: OkHttpClient? = null,
+    private val languageHint: String? = null
 ) : BaseFileAsrEngine(context, scope, prefs, listener, onRequestDuration),
     PcmBatchRecognizer {
 
@@ -155,13 +156,13 @@ class SonioxFileAsrEngine(
             put("file_id", fileId)
             put("model", MODEL)
             put("enable_language_identification", true)
-            val langs = prefs.getSonioxLanguages()
+            val langs = languageHint?.let(::listOf) ?: prefs.getSonioxLanguages()
             if (langs.isNotEmpty()) {
                 val arr = org.json.JSONArray()
                 langs.forEach { arr.put(it) }
                 put("language_hints", arr)
                 // 严格限制模式：仅允许识别指定语言，避免误转写为其他语言
-                if (prefs.sonioxLanguageHintsStrict) {
+                if (languageHint != null || prefs.sonioxLanguageHintsStrict) {
                     put("language_hints_strict", true)
                 }
             }

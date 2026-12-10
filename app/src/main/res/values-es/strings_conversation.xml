@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="conversation_empty_hint">Mantén pulsado uno de los micrófonos de abajo y habla. Aquí aparecerán tus palabras y su traducción.</string>
+    <string name="conversation_hold_instruction">Mantén pulsado tu micrófono para hablar. Suéltalo para terminar.</string>
+    <string name="conversation_language_mismatch">El habla no coincidió con el idioma del micrófono. Comprueba el idioma y vuelve a intentarlo.</string>
     <string name="conversation_swap_languages">Intercambiar idiomas</string>
     <string name="conversation_mic_cd">Micrófono de %1$s</string>
     <string name="conversation_clear">Borrar conversación</string>
-    <string name="conversation_settings">Ajustes de traducción</string>
     <string name="conversation_permission">Permite el acceso al micrófono para grabar la conversación.</string>
     <string name="conversation_listening">Escuchando… Suelta para terminar.</string>
     <string name="conversation_finishing">Terminando la transcripción…</string>
@@ -18,7 +18,6 @@
     <string name="conversation_retry">Reintentar traducción</string>
     <string name="conversation_options">Ajustes de conversación</string>
     <string name="conversation_refine">Pulir la transcripción con IA</string>
-    <string name="conversation_ai_settings">Ajustes de IA</string>
     <string name="conversation_refining">Puliendo la transcripción…</string>
     <string name="conversation_refine_fallback">La corrección con IA no estaba disponible. Se usa la transcripción original.</string>
 </resources>

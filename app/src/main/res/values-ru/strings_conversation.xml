@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="conversation_empty_hint">Нажмите и удерживайте один из микрофонов внизу и говорите. Здесь появятся ваши слова и перевод.</string>
+    <string name="conversation_hold_instruction">Удерживайте микрофон, пока говорите. Отпустите, чтобы закончить.</string>
+    <string name="conversation_language_mismatch">Язык речи не совпал с языком микрофона. Проверьте язык и попробуйте снова.</string>
     <string name="conversation_swap_languages">Поменять языки местами</string>
     <string name="conversation_mic_cd">Микрофон для языка %1$s</string>
     <string name="conversation_clear">Очистить разговор</string>
-    <string name="conversation_settings">Настройки перевода</string>
     <string name="conversation_permission">Разрешите доступ к микрофону, чтобы записать разговор.</string>
     <string name="conversation_listening">Слушаю… Отпустите, чтобы закончить.</string>
     <string name="conversation_finishing">Завершаем распознавание речи…</string>
@@ -18,7 +18,6 @@
     <string name="conversation_retry">Повторить перевод</string>
     <string name="conversation_options">Настройки разговора</string>
     <string name="conversation_refine">Исправлять расшифровку с помощью ИИ</string>
-    <string name="conversation_ai_settings">Настройки функций ИИ</string>
     <string name="conversation_refining">Исправляем расшифровку…</string>
     <string name="conversation_refine_fallback">Обработка с помощью ИИ недоступна. Используется исходная расшифровка.</string>
 </resources>

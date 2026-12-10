@@ -133,7 +133,14 @@ internal object RealAsrFileRecognizerConstructorTable : AsrFileRecognizerConstru
         AsrFileRecognizerKey.GeminiFile ->
             GeminiFileAsrEngine(request.context, request.scope, request.prefs, request.listener, request.onRequestDuration)
         AsrFileRecognizerKey.SonioxFile ->
-            SonioxFileAsrEngine(request.context, request.scope, request.prefs, request.listener, request.onRequestDuration)
+            SonioxFileAsrEngine(
+                request.context,
+                request.scope,
+                request.prefs,
+                request.listener,
+                request.onRequestDuration,
+                languageHint = request.languageHint
+            )
         AsrFileRecognizerKey.StepAudioFile ->
             StepAudioFileAsrEngine(request.context, request.scope, request.prefs, request.listener, request.onRequestDuration)
         AsrFileRecognizerKey.ZhipuFile ->

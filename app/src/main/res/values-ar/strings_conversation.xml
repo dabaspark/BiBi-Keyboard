@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="conversation_empty_hint">اضغط مع الاستمرار على أحد الميكروفونين في الأسفل وتحدث. سيظهر كلامك وترجمته هنا.</string>
+    <string name="conversation_hold_instruction">اضغط مع الاستمرار على الميكروفون للتحدث. ارفع إصبعك للإنهاء.</string>
+    <string name="conversation_language_mismatch">الكلام لا يطابق لغة الميكروفون. تحقق من اللغة وحاول مجددًا.</string>
+    <string name="conversation_refine_minimum">الحد الأدنى لطول النص</string>
+    <string name="conversation_refine_minimum_helper">يُحسب عدد الأحرف والأرقام. أدخل 0 لتنقيح كل نص.</string>
     <string name="conversation_swap_languages">تبديل اللغتين</string>
     <string name="conversation_mic_cd">ميكروفون %1$s</string>
     <string name="conversation_clear">مسح المحادثة</string>
-    <string name="conversation_settings">إعدادات الترجمة</string>
     <string name="conversation_permission">اسمح بالوصول إلى الميكروفون لتسجيل المحادثة.</string>
     <string name="conversation_listening">جارٍ الاستماع… ارفع إصبعك للإنهاء.</string>
     <string name="conversation_finishing">جارٍ إكمال النسخ النصي…</string>
@@ -18,7 +20,6 @@
     <string name="conversation_retry">إعادة محاولة الترجمة</string>
     <string name="conversation_options">إعدادات المحادثة</string>
     <string name="conversation_refine">تنقيح النص بالذكاء الاصطناعي</string>
-    <string name="conversation_ai_settings">إعدادات ميزات الذكاء الاصطناعي</string>
     <string name="conversation_refining">جارٍ تنقيح النص…</string>
     <string name="conversation_refine_fallback">تعذّر تنقيح النص بالذكاء الاصطناعي. سيُستخدم النص الأصلي.</string>
 </resources>

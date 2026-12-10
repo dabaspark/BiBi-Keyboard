@@ -52,6 +52,10 @@ sealed interface BibiSettingsRoute {
         override val id: String = "translate_conversation"
     }
 
+    data object TranslateConversationSettings : BibiSettingsRoute {
+        override val id: String = "translate_conversation_settings"
+    }
+
     data object Ai : BibiSettingsRoute {
         override val id: String = "ai"
     }
@@ -111,6 +115,7 @@ sealed interface BibiSettingsRoute {
             Ai.id -> Ai
             Translation.id -> Translation
             TranslateConversation.id -> TranslateConversation
+            TranslateConversationSettings.id -> TranslateConversationSettings
             PromptSelection.id -> PromptSelection
             PromptSelectionPreview.id -> PromptSelectionPreview
             Backup.id -> Backup

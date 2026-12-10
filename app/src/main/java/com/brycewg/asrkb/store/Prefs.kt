@@ -752,6 +752,10 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_CONVERSATION_REFINE, true)
         set(value) = sp.edit { putBoolean(KEY_CONVERSATION_REFINE, value) }
 
+    var conversationRefineMinimumChars: Int
+        get() = sp.getInt(KEY_CONVERSATION_REFINE_MINIMUM_CHARS, 0).coerceAtLeast(0)
+        set(value) = sp.edit { putInt(KEY_CONVERSATION_REFINE_MINIMUM_CHARS, value.coerceAtLeast(0)) }
+
     var postProcessEnabled: Boolean
         get() = sp.getBoolean(KEY_POSTPROC_ENABLED, false)
         set(value) = sp.edit { putBoolean(KEY_POSTPROC_ENABLED, value) }

@@ -9,13 +9,15 @@ This Android fork of [BiBi Keyboard](https://github.com/BryceWG/BiBi-Keyboard) a
 1. Download the APK on a 64-bit ARM phone running Android 8.0 or later. Open it to install the debug build alongside the official BiBi app.
 2. Configure a speech recognition provider in BiBi’s **Speech Recognition Settings**. If you already use BiBi, you can export your settings there and import them into the debug app.
 3. In the app, open **Smart → Translate Conversation**. Choose the two languages at the bottom of the page.
-4. Hold the microphone for the language you’re speaking. Its ring pulses and the **Listening** prompt appears. Release the button to finish. If Android asks for microphone access, allow it and hold the button again.
+4. Hold the microphone for the language you’re speaking. Its ring pulses while you record. Release the button to finish. If Android asks for microphone access, allow it and hold the button again.
 
-The prompt and conversation instructions appear in both selected languages.
+The instructions stay visible above the language buttons and appear in both selected languages. The gear opens **Conversation settings** in the BiBi interface language.
 
-The conversation page uses your configured speech recognition engine. A streaming engine can update the transcript while you speak. Open **Translation settings** from the conversation gear to choose an online service such as Google Translate or use Foxlet with installed language packs. Foxlet translates after you finish speaking.
+The conversation page uses the providers configured in BiBi’s **Speech Recognition Settings**, **Translation Settings**, and **AI Feature Settings**. A streaming speech engine can update the transcript while you speak. Online translation services such as Google Translate can translate partial results. Foxlet uses installed language packs and translates after you finish speaking.
 
-DashScope uses the language of the microphone you hold on models that accept a language hint. After you release the microphone, **Refine transcript with AI** sends the finished text to the LLM configured under **AI Feature Settings**. The refined text is then translated. If the LLM is unavailable or takes too long, BiBi translates the original transcript. Open the conversation gear to turn refinement off or to change your LLM provider.
+Supported DashScope models receive a language hint, and Soniox applies its strictest language preference for the selected microphone. BiBi checks whether the transcript uses the expected writing system. If neither recognition nor refinement yields a matching transcript, it prompts you to try again.
+
+In **Conversation settings**, turn **Refine transcript with AI** on or off and set a **Minimum text length** if you want to skip short turns. The app counts letters and digits. A value of 0 allows every transcript to be refined. BiBi sends the finished text to your configured LLM before translation. If refinement fails or times out, BiBi can translate the original transcript when it uses the expected writing system.
 
 The **Service** setting applies to both conversation and regular dictation. The **Enable translation** switch controls automatic translation of regular dictation. The conversation page uses the language pair shown at the bottom of its screen.
 

@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="conversation_empty_hint">下のマイクを長押しして話してください。話した内容と翻訳がここに表示されます。</string>
+    <string name="conversation_hold_instruction">マイクを長押しして話し、指を離して終了します。</string>
+    <string name="conversation_language_mismatch">話した言語がマイクの設定と一致しませんでした。言語を確認してやり直してください。</string>
+    <string name="conversation_refine_minimum">テキストの最小文字数</string>
+    <string name="conversation_refine_minimum_helper">文字と数字を数えます。0 を入力すると、すべての文字起こしを修正します。</string>
     <string name="conversation_swap_languages">言語を入れ替える</string>
     <string name="conversation_mic_cd">%1$sのマイク</string>
     <string name="conversation_clear">会話を消去</string>
-    <string name="conversation_settings">翻訳設定</string>
     <string name="conversation_permission">会話を録音するには、マイクへのアクセスを許可してください。</string>
     <string name="conversation_listening">聞き取り中…指を離して終了。</string>
     <string name="conversation_finishing">文字起こしを完了しています…</string>
@@ -18,7 +20,6 @@
     <string name="conversation_retry">翻訳をやり直す</string>
     <string name="conversation_options">会話設定</string>
     <string name="conversation_refine">AIで文字起こしを整える</string>
-    <string name="conversation_ai_settings">AI機能設定</string>
     <string name="conversation_refining">文字起こしを整えています…</string>
     <string name="conversation_refine_fallback">AIによる修正を利用できないため、元の文字起こしを使います。</string>
 </resources>

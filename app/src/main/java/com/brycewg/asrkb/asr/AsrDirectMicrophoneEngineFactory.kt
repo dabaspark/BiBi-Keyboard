@@ -287,7 +287,13 @@ internal object RealAsrDirectMicrophoneEngineConstructorTable : AsrDirectMicroph
                 languageHint = request.languageHint
             )
         AsrDirectMicrophoneEngineConstructorKey.SonioxStream ->
-            SonioxStreamAsrEngine(request.context, request.scope, request.prefs, request.listener)
+            SonioxStreamAsrEngine(
+                request.context,
+                request.scope,
+                request.prefs,
+                request.listener,
+                languageHint = request.languageHint
+            )
         AsrDirectMicrophoneEngineConstructorKey.SenseVoicePseudoStream ->
             SenseVoicePseudoStreamAsrEngine(request.context, request.scope, request.prefs, request.listener, request.onRequestDuration)
         AsrDirectMicrophoneEngineConstructorKey.FireRedAsrPseudoStream ->

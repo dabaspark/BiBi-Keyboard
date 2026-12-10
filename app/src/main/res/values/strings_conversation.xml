@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_translate_conversation">Translate Conversation</string>
-    <string name="conversation_empty_hint">Hold a microphone below and speak. Your words and their translation appear here.</string>
+    <string name="conversation_hold_instruction">Hold your microphone to speak. Release to finish.</string>
+    <string name="conversation_language_mismatch">The speech did not match the microphone’s language. Check the language and try again.</string>
+    <string name="conversation_refine_minimum">Minimum text length</string>
+    <string name="conversation_refine_minimum_helper">Counts letters and digits. Enter 0 to refine every transcript.</string>
     <string name="conversation_swap_languages">Swap languages</string>
     <string name="conversation_mic_cd">%1$s microphone</string>
     <string name="conversation_clear">Clear conversation</string>
@@ -14,12 +17,10 @@
     <string name="conversation_no_speech">No speech was recognized. Hold a microphone to try again.</string>
     <string name="conversation_translation_failed">Could not translate. Check your connection or downloaded language packs.</string>
     <string name="conversation_retry">Retry translation</string>
-    <string name="conversation_settings">Translation settings</string>
     <string name="conversation_recognition_failed">Speech recognition failed. Check the speech recognition settings and try again.</string>
     <string name="conversation_transcribe_timeout">Transcription timed out. Hold a microphone to try again.</string>
     <string name="conversation_options">Conversation settings</string>
     <string name="conversation_refine">Refine transcript with AI</string>
-    <string name="conversation_ai_settings">AI Feature Settings</string>
     <string name="conversation_refining">Refining transcript…</string>
     <string name="conversation_refine_fallback">AI refinement was unavailable. Using the original transcript.</string>
 </resources>

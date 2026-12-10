@@ -220,8 +220,12 @@ private fun SettingsRouteContent(
         BibiSettingsRoute.TranslateConversation -> TranslateConversationScreen(
             uiMode = uiState.uiMode,
             onBack = { onPopRoute() },
-            onOpenTranslationSettings = { onPushRoute(BibiSettingsRoute.Translation) },
-            onOpenAiSettings = { onPushRoute(BibiSettingsRoute.Ai) }
+            onOpenSettings = { onPushRoute(BibiSettingsRoute.TranslateConversationSettings) }
+        )
+
+        BibiSettingsRoute.TranslateConversationSettings -> TranslateConversationSettingsScreen(
+            uiMode = uiState.uiMode,
+            onBack = { onPopRoute() }
         )
 
         BibiSettingsRoute.Ai -> AiSettingsScreen(

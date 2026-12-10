@@ -35,7 +35,8 @@ class SonioxStreamAsrEngine(
     private val scope: CoroutineScope,
     private val prefs: Prefs,
     private val listener: StreamingAsrEngine.Listener,
-    private val externalPcmMode: Boolean = false
+    private val externalPcmMode: Boolean = false,
+    private val languageHint: String? = null
 ) : StreamingAsrEngine,
     CancelableAsrEngine,
     ExternalPcmConsumer,
@@ -420,13 +421,13 @@ class SonioxStreamAsrEngine(
             }
             put("enable_language_identification", true)
             // 若选择了识别语言，作为 language_hints 提示（显著提升准确率）
-            val langs = prefs.getSonioxLanguages()
+            val langs = languageHint?.let(::listOf) ?: prefs.getSonioxLanguages()
             if (langs.isNotEmpty()) {
                 val arr = org.json.JSONArray()
                 langs.forEach { arr.put(it) }
                 put("language_hints", arr)
                 // 严格限制模式：仅允许识别指定语言，避免误转写为其他语言
-                if (prefs.sonioxLanguageHintsStrict) {
+                if (languageHint != null || prefs.sonioxLanguageHintsStrict) {
                     put("language_hints_strict", true)
                 }
             }

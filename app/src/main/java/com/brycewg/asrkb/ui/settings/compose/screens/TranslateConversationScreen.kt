@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -51,7 +50,6 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.UnfoldMore
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -78,12 +76,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -118,16 +116,10 @@ private val ConversationBlue = Color(0xFF4285F4)
 private val ConversationGreen = Color(0xFF30D158)
 
 @Composable
-internal fun TranslateConversationScreen(
-    uiMode: BibiUiMode,
-    onBack: () -> Unit,
-    onOpenTranslationSettings: () -> Unit,
-    onOpenAiSettings: () -> Unit
-) {
-    val context = LocalContext.current
-    val appContext = context.applicationContext
+internal fun rememberTranslateConversationViewModel(): TranslateConversationViewModel {
+    val appContext = LocalContext.current.applicationContext
     val prefs = remember(appContext) { Prefs(appContext) }
-    val viewModel: TranslateConversationViewModel = viewModel(
+    return viewModel(
         factory = remember(prefs) {
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
@@ -135,6 +127,16 @@ internal fun TranslateConversationScreen(
             }
         }
     )
+}
+
+@Composable
+internal fun TranslateConversationScreen(
+    uiMode: BibiUiMode,
+    onBack: () -> Unit,
+    onOpenSettings: () -> Unit
+) {
+    val context = LocalContext.current
+    val viewModel = rememberTranslateConversationViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val languages = rememberConversationLanguages(state.langA, state.langB)
     val haptic = LocalSettingsHapticTap.current
@@ -166,26 +168,17 @@ internal fun TranslateConversationScreen(
                 ConversationAction(
                     uiMode,
                     Icons.Rounded.DeleteOutline,
-                    languages.description(R.string.conversation_clear)
+                    stringResource(R.string.conversation_clear)
                 ) {
                     haptic()
                     viewModel.clearConversation()
                 }
             }
-            ConversationSettingsMenu(
-                uiMode = uiMode,
-                languages = languages,
-                refineTranscript = state.refineTranscript,
-                onRefineChange = viewModel::setTranscriptRefinement,
-                onTranslationSettings = {
-                    viewModel.cancelRecording()
-                    onOpenTranslationSettings()
-                },
-                onAiSettings = {
-                    viewModel.cancelRecording()
-                    onOpenAiSettings()
-                }
-            )
+            ConversationAction(uiMode, Icons.Rounded.Settings, stringResource(R.string.conversation_options)) {
+                haptic()
+                viewModel.cancelRecording()
+                onOpenSettings()
+            }
         },
         bottomBar = {
             ConversationControlBar(
@@ -211,65 +204,9 @@ internal fun TranslateConversationScreen(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                if (state.messages.isEmpty()) {
-                    ConversationGuidance(
-                        uiMode = uiMode,
-                        languages = languages,
-                        textRes = R.string.conversation_empty_hint,
-                        secondary = true,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 32.dp)
-                    )
-                } else {
-                    ConversationTranscript(uiMode, languages, state.messages, viewModel::retryTranslation)
-                }
+            if (state.messages.isNotEmpty()) {
+                ConversationTranscript(uiMode, languages, state.messages, viewModel::retryTranslation)
             }
-        }
-    }
-}
-
-@Composable
-private fun ConversationSettingsMenu(
-    uiMode: BibiUiMode,
-    languages: ConversationLanguages,
-    refineTranscript: Boolean,
-    onRefineChange: (Boolean) -> Unit,
-    onTranslationSettings: () -> Unit,
-    onAiSettings: () -> Unit
-) {
-    val haptic = LocalSettingsHapticTap.current
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        ConversationAction(uiMode, Icons.Rounded.Settings, languages.description(R.string.conversation_options)) {
-            haptic()
-            expanded = true
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.widthIn(max = 300.dp)) {
-            DropdownMenuItem(
-                text = { ConversationGuidance(uiMode, languages, R.string.conversation_refine) },
-                trailingIcon = { Checkbox(checked = refineTranscript, onCheckedChange = null) },
-                onClick = {
-                    haptic()
-                    onRefineChange(!refineTranscript)
-                }
-            )
-            DropdownMenuItem(
-                text = { ConversationGuidance(uiMode, languages, R.string.conversation_ai_settings) },
-                onClick = {
-                    haptic()
-                    expanded = false
-                    onAiSettings()
-                }
-            )
-            DropdownMenuItem(
-                text = { ConversationGuidance(uiMode, languages, R.string.conversation_settings) },
-                onClick = {
-                    haptic()
-                    expanded = false
-                    onTranslationSettings()
-                }
-            )
         }
     }
 }
@@ -393,21 +330,17 @@ private fun ConversationControlBar(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        if (state.activeSide != null) {
-            val tint = if (state.activeSide == Side.A) ConversationBlue else ConversationGreen
-            ConversationGuidance(
-                uiMode,
-                languages,
-                R.string.conversation_listening,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .semantics { liveRegion = LiveRegionMode.Polite }
-                    .background(tint.copy(alpha = 0.18f), RoundedCornerShape(16.dp))
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                textAlign = TextAlign.Center,
-                bold = true
-            )
-        }
+        ConversationGuidance(
+            uiMode,
+            languages,
+            R.string.conversation_hold_instruction,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(conversationSecondaryColor(uiMode).copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            secondary = true,
+            textAlign = TextAlign.Center
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -455,6 +388,7 @@ private fun ConversationControlBar(
             ConversationMicButton(
                 color = ConversationBlue,
                 description = languages.microphoneDescription(state.langA),
+                recordingDescription = languages.description(R.string.conversation_listening),
                 active = state.activeSide == Side.A,
                 amplitude = state.amplitude,
                 onDown = { onMicDown(Side.A) },
@@ -464,6 +398,7 @@ private fun ConversationControlBar(
             ConversationMicButton(
                 color = ConversationGreen,
                 description = languages.microphoneDescription(state.langB),
+                recordingDescription = languages.description(R.string.conversation_listening),
                 active = state.activeSide == Side.B,
                 amplitude = state.amplitude,
                 onDown = { onMicDown(Side.B) },
@@ -585,6 +520,7 @@ private fun ConversationLanguagePill(
 private fun ConversationMicButton(
     color: Color,
     description: String,
+    recordingDescription: String,
     active: Boolean,
     amplitude: Float,
     onDown: () -> Long?,
@@ -610,6 +546,7 @@ private fun ConversationMicButton(
             .size(96.dp)
             .semantics {
                 role = Role.Button
+                if (active) stateDescription = recordingDescription
                 onClick {
                     haptic()
                     onAction()
