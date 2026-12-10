@@ -61,8 +61,8 @@ internal class TranslateConversationViewModel(
     private val refine: suspend (String, String) -> String? = { text, source ->
         refineConversationTranscript(prefs, text, source)
     },
-    private val correct: suspend (String, String, String) -> String? = { transcript, instruction, source ->
-        correctConversationTranscript(prefs, transcript, instruction, source)
+    private val requestCorrectionEdits: suspend (String, String, String) -> String? = { transcript, instruction, source ->
+        requestConversationCorrectionEdits(prefs, transcript, instruction, source)
     }
 ) : ViewModel() {
     enum class Side { A, B }
@@ -465,10 +465,13 @@ internal class TranslateConversationViewModel(
         setCorrectionPhase(CorrectionPhase.Updating)
         correctionJob = viewModelScope.launch {
             try {
-                val corrected = correct(turn.original, instruction, turn.source)?.trim()
+                val response = requestCorrectionEdits(turn.original, instruction, turn.source)
                 ensureActive()
-                check(!corrected.isNullOrBlank())
-                if (corrected == turn.original.trim()) {
+                val corrected = response?.let {
+                    applyConversationCorrectionEdits(turn.original, instruction, turn.source, it)
+                }
+                checkNotNull(corrected)
+                if (corrected == turn.original) {
                     setCorrectionPhase(CorrectionPhase.Ready, R.string.conversation_correction_unchanged)
                     return@launch
                 }
@@ -703,17 +706,21 @@ private suspend fun refineConversationTranscript(prefs: Prefs, text: String, sou
     return processConversationTranscript(prefs, text, prompt, REFINEMENT_TIMEOUT_MS)
 }
 
-private suspend fun correctConversationTranscript(
+private suspend fun requestConversationCorrectionEdits(
     prefs: Prefs,
     transcript: String,
     instruction: String,
     source: String
 ): String? {
-    val prompt = "Apply spoken_correction to transcript. Keep its language ($source) and all other wording. " +
-        "If the edit is unclear, leave the transcript unchanged. Return only the transcript."
+    val prompt = """
+        Use the full transcript to infer what the speaker wants changed. Both transcript and spoken_correction may have speech recognition errors.
+        Resolve misheard words only when context makes the intended edit clear. Make the smallest edits needed to convey it, keeping the rest as spoken.
+        Return only JSON: {"edits":[{"before":"father","after":"brother"}]}. Each before must occur exactly once in transcript and stay within one sentence.
+        If a word repeats, include just enough surrounding text to identify the occurrence and keep that context in after.
+        Use the transcript's language ($source) in after. Never copy the spoken instruction or return a rewritten transcript. If unsure, return {"edits":[]}.
+    """.trimIndent()
     val input = JSONObject().put("transcript", transcript).put("spoken_correction", instruction).toString()
     return processConversationTranscript(prefs, input, prompt, CORRECTION_TIMEOUT_MS)
-        ?.takeUnless { it.trim() == input }
 }
 
 private suspend fun processConversationTranscript(

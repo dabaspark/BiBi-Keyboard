@@ -335,7 +335,7 @@ class TranslateConversationViewModelTest {
             val translations = mutableListOf<Triple<String, String, String>>()
             val fixture = Fixture(correct = { transcript, instruction, source ->
                 corrections.add(Triple(transcript, instruction, source))
-                "My husband is here."
+                """{"edits":[{"before":"wife","after":"husband"}]}"""
             }) { _, text, source, target ->
                 translations.add(Triple(text, source, target))
                 "Translated: $text"
@@ -387,7 +387,7 @@ class TranslateConversationViewModelTest {
     fun failedCorrectionTranslationKeepsTheSavedTurnAndAllowsRetry() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {
-            val fixture = Fixture(correct = { _, _, _ -> "My husband is here." }) { _, text, _, _ ->
+            val fixture = Fixture(correct = { _, _, _ -> """{"edits":[{"before":"wife","after":"husband"}]}""" }) { _, text, _, _ ->
                 check(!text.contains("husband"))
                 "Translated: $text"
             }
@@ -446,7 +446,7 @@ class TranslateConversationViewModelTest {
             translate = translate,
             canRefine = { refine != null || correct != null },
             refine = refine ?: { text, _ -> text },
-            correct = correct ?: { _, _, _ -> null }
+            requestCorrectionEdits = correct ?: { _, _, _ -> null }
         )
     }
 
