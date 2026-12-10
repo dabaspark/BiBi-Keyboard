@@ -17,4 +17,9 @@
     <string name="conversation_settings">Translation settings</string>
     <string name="conversation_recognition_failed">Speech recognition failed. Check the speech recognition settings and try again.</string>
     <string name="conversation_transcribe_timeout">Transcription timed out. Hold a microphone to try again.</string>
+    <string name="conversation_options">Conversation settings</string>
+    <string name="conversation_refine">Refine transcript with AI</string>
+    <string name="conversation_ai_settings">AI Feature Settings</string>
+    <string name="conversation_refining">Refining transcript…</string>
+    <string name="conversation_refine_fallback">AI refinement was unavailable. Using the original transcript.</string>
 </resources>

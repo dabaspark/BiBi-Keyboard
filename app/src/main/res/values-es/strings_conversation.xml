@@ -16,4 +16,9 @@
     <string name="conversation_no_speech">No se detectó voz. Mantén pulsado un micrófono para volver a intentarlo.</string>
     <string name="conversation_translation_failed">No se pudo traducir. Revisa la conexión o los paquetes de idiomas descargados.</string>
     <string name="conversation_retry">Reintentar traducción</string>
+    <string name="conversation_options">Ajustes de conversación</string>
+    <string name="conversation_refine">Pulir la transcripción con IA</string>
+    <string name="conversation_ai_settings">Ajustes de IA</string>
+    <string name="conversation_refining">Puliendo la transcripción…</string>
+    <string name="conversation_refine_fallback">La corrección con IA no estaba disponible. Se usa la transcripción original.</string>
 </resources>

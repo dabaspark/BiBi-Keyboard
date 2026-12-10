@@ -16,4 +16,9 @@
     <string name="conversation_no_speech">Aucune parole n’a été reconnue. Maintenez un microphone enfoncé pour réessayer.</string>
     <string name="conversation_translation_failed">La traduction a échoué. Vérifiez la connexion ou les packs de langues téléchargés.</string>
     <string name="conversation_retry">Réessayer la traduction</string>
+    <string name="conversation_options">Paramètres de conversation</string>
+    <string name="conversation_refine">Affiner la transcription avec l’IA</string>
+    <string name="conversation_ai_settings">Paramètres des fonctions d’IA</string>
+    <string name="conversation_refining">Amélioration de la transcription…</string>
+    <string name="conversation_refine_fallback">Amélioration par IA indisponible. La transcription originale est utilisée.</string>
 </resources>

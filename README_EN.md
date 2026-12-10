@@ -55,7 +55,9 @@ This fork adds a **Translate Conversation** page under the **Smart** tab on the 
 
 The page uses BiBi’s configured speech recognition engine. Streaming engines can update the transcript while you speak. Online translation services can translate those partial results, and Foxlet translates the final transcript using installed language packs. Conversation cards stay in memory and can be cleared from the page.
 
-The gear opens BiBi’s shared **Translation Settings**. The **Service** selection applies to conversations and regular dictation. The **Enable translation** switch controls automatic translation for regular dictation. The conversation page translates using its own language pair regardless of that switch.
+The conversation gear links to BiBi’s shared **Translation Settings** and **AI Feature Settings**. For supported DashScope models, each microphone hints at the language selected above it. **Refine transcript with AI** uses your configured LLM to clean up the finished transcript before translation. See the [main README](README.md#install-and-use) for setup.
+
+The **Service** selection applies to conversations and regular dictation. The **Enable translation** switch controls automatic translation for regular dictation. The conversation page translates using its own language pair regardless of that switch.
 
 ### Build the debug APK
 

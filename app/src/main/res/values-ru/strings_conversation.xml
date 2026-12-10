@@ -16,4 +16,9 @@
     <string name="conversation_no_speech">Речь не обнаружена. Нажмите и удерживайте микрофон, чтобы попробовать снова.</string>
     <string name="conversation_translation_failed">Не удалось перевести. Проверьте подключение или загруженные языковые пакеты.</string>
     <string name="conversation_retry">Повторить перевод</string>
+    <string name="conversation_options">Настройки разговора</string>
+    <string name="conversation_refine">Исправлять расшифровку с помощью ИИ</string>
+    <string name="conversation_ai_settings">Настройки функций ИИ</string>
+    <string name="conversation_refining">Исправляем расшифровку…</string>
+    <string name="conversation_refine_fallback">Обработка с помощью ИИ недоступна. Используется исходная расшифровка.</string>
 </resources>

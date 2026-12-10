@@ -16,4 +16,9 @@
     <string name="conversation_no_speech">Es wurde keine Sprache erkannt. Halte ein Mikrofon gedrückt, um es erneut zu versuchen.</string>
     <string name="conversation_translation_failed">Die Übersetzung ist fehlgeschlagen. Prüfe die Verbindung oder die heruntergeladenen Sprachpakete.</string>
     <string name="conversation_retry">Übersetzung erneut versuchen</string>
+    <string name="conversation_options">Unterhaltungseinstellungen</string>
+    <string name="conversation_refine">Transkript mit KI verbessern</string>
+    <string name="conversation_ai_settings">KI-Funktionen</string>
+    <string name="conversation_refining">Transkript wird verbessert…</string>
+    <string name="conversation_refine_fallback">KI-Verbesserung nicht verfügbar. Das ursprüngliche Transkript wird verwendet.</string>
 </resources>

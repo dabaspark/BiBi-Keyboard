@@ -45,7 +45,8 @@ class DashscopeStreamAsrEngine(
     private val scope: CoroutineScope,
     private val prefs: Prefs,
     private val listener: StreamingAsrEngine.Listener,
-    private val externalPcmMode: Boolean = false
+    private val externalPcmMode: Boolean = false,
+    private val languageHint: String? = null
 ) : StreamingAsrEngine,
     CancelableAsrEngine,
     ExternalPcmConsumer,
@@ -172,7 +173,7 @@ class DashscopeStreamAsrEngine(
         val transcriptionParam = OmniRealtimeTranscriptionParam()
         transcriptionParam.setInputSampleRate(sampleRate)
         transcriptionParam.setInputAudioFormat("pcm")
-        prefs.getDashLanguages().firstOrNull()?.let(transcriptionParam::setLanguage)
+        (languageHint ?: prefs.getDashLanguages().firstOrNull())?.let(transcriptionParam::setLanguage)
         val corpus = prefs.dashPrompt.trim()
         if (corpus.isNotEmpty()) {
             transcriptionParam.setCorpusText(corpus)
@@ -329,7 +330,8 @@ class DashscopeStreamAsrEngine(
             model = model,
             apiKey = prefs.dashApiKey,
             sampleRate = sampleRate,
-            languages = prefs.getDashLanguages(),
+            languages = languageHint?.takeIf { DashScopePrefsCompat.isQwenAudioModel(model) }?.let(::listOf)
+                ?: prefs.getDashLanguages(),
             keepDialect = prefs.dashKeepDialect,
             disfluencyRemoval = prefs.dashAutoPolish
         )

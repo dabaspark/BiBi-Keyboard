@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -50,6 +51,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.UnfoldMore
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -119,7 +121,8 @@ private val ConversationGreen = Color(0xFF30D158)
 internal fun TranslateConversationScreen(
     uiMode: BibiUiMode,
     onBack: () -> Unit,
-    onOpenTranslationSettings: () -> Unit
+    onOpenTranslationSettings: () -> Unit,
+    onOpenAiSettings: () -> Unit
 ) {
     val context = LocalContext.current
     val appContext = context.applicationContext
@@ -169,11 +172,20 @@ internal fun TranslateConversationScreen(
                     viewModel.clearConversation()
                 }
             }
-            ConversationAction(uiMode, Icons.Rounded.Settings, languages.description(R.string.conversation_settings)) {
-                haptic()
-                viewModel.cancelRecording()
-                onOpenTranslationSettings()
-            }
+            ConversationSettingsMenu(
+                uiMode = uiMode,
+                languages = languages,
+                refineTranscript = state.refineTranscript,
+                onRefineChange = viewModel::setTranscriptRefinement,
+                onTranslationSettings = {
+                    viewModel.cancelRecording()
+                    onOpenTranslationSettings()
+                },
+                onAiSettings = {
+                    viewModel.cancelRecording()
+                    onOpenAiSettings()
+                }
+            )
         },
         bottomBar = {
             ConversationControlBar(
@@ -213,6 +225,51 @@ internal fun TranslateConversationScreen(
                     ConversationTranscript(uiMode, languages, state.messages, viewModel::retryTranslation)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ConversationSettingsMenu(
+    uiMode: BibiUiMode,
+    languages: ConversationLanguages,
+    refineTranscript: Boolean,
+    onRefineChange: (Boolean) -> Unit,
+    onTranslationSettings: () -> Unit,
+    onAiSettings: () -> Unit
+) {
+    val haptic = LocalSettingsHapticTap.current
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        ConversationAction(uiMode, Icons.Rounded.Settings, languages.description(R.string.conversation_options)) {
+            haptic()
+            expanded = true
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.widthIn(max = 300.dp)) {
+            DropdownMenuItem(
+                text = { ConversationGuidance(uiMode, languages, R.string.conversation_refine) },
+                trailingIcon = { Checkbox(checked = refineTranscript, onCheckedChange = null) },
+                onClick = {
+                    haptic()
+                    onRefineChange(!refineTranscript)
+                }
+            )
+            DropdownMenuItem(
+                text = { ConversationGuidance(uiMode, languages, R.string.conversation_ai_settings) },
+                onClick = {
+                    haptic()
+                    expanded = false
+                    onAiSettings()
+                }
+            )
+            DropdownMenuItem(
+                text = { ConversationGuidance(uiMode, languages, R.string.conversation_settings) },
+                onClick = {
+                    haptic()
+                    expanded = false
+                    onTranslationSettings()
+                }
+            )
         }
     }
 }
@@ -275,6 +332,7 @@ private fun ConversationCard(
     val tint = if (message.side == Side.A) ConversationBlue else ConversationGreen
     val status = when (message.phase) {
         Phase.Finishing -> R.string.conversation_finishing
+        Phase.Refining -> R.string.conversation_refining
         Phase.Translating -> R.string.conversation_translating
         Phase.RecognitionFailed -> message.errorRes
         Phase.TranslationFailed -> R.string.conversation_translation_failed
@@ -294,6 +352,9 @@ private fun ConversationCard(
             ConversationText(uiMode, message.translation, bold = true)
         }
         if (status != null) ConversationGuidance(uiMode, languages, status, secondary = true)
+        if (message.refinementFailed) {
+            ConversationGuidance(uiMode, languages, R.string.conversation_refine_fallback, secondary = true)
+        }
         if (!message.error.isNullOrBlank()) ConversationText(uiMode, message.error, secondary = true)
         if (message.phase == Phase.TranslationFailed) {
             ConversationGuidance(

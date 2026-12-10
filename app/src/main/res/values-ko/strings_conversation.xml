@@ -16,4 +16,9 @@
     <string name="conversation_no_speech">인식된 음성이 없습니다. 마이크를 길게 눌러 다시 시도하세요.</string>
     <string name="conversation_translation_failed">번역할 수 없습니다. 연결 상태나 다운로드한 언어 팩을 확인하세요.</string>
     <string name="conversation_retry">번역 다시 시도</string>
+    <string name="conversation_options">대화 설정</string>
+    <string name="conversation_refine">AI로 음성 인식 결과 다듬기</string>
+    <string name="conversation_ai_settings">AI 기능 설정</string>
+    <string name="conversation_refining">음성 인식 결과를 다듬는 중…</string>
+    <string name="conversation_refine_fallback">AI로 다듬을 수 없어 원래 음성 인식 결과를 사용합니다.</string>
 </resources>

@@ -33,7 +33,8 @@ class DashscopeFileAsrEngine(
     listener: StreamingAsrEngine.Listener,
     onRequestDuration: ((Long) -> Unit)? = null,
     httpClient: OkHttpClient? = null,
-    private val modelIdOverride: String? = null
+    private val modelIdOverride: String? = null,
+    private val languageHint: String? = null
 ) : BaseFileAsrEngine(context, scope, prefs, listener, onRequestDuration),
     PcmBatchRecognizer {
 
@@ -123,13 +124,16 @@ class DashscopeFileAsrEngine(
     private fun recognizeWithGenerationApi(audio: UploadAudioData, model: String) {
         try {
             val base64Audio = Base64.encodeToString(audio.bytes, Base64.NO_WRAP)
+            val languages = languageHint?.takeIf {
+                DashScopePrefsCompat.isQwenAudioModel(model) || DashScopePrefsCompat.isQwen3FlashModel(model)
+            }?.let(::listOf) ?: prefs.getDashLanguages()
             val body = if (DashScopePrefsCompat.isQwen3FlashModel(model)) {
                 buildDashQwen3FlashRequestBody(
                     model = model,
                     base64Audio = base64Audio,
                     audio = audio,
                     prompt = prefs.dashPrompt,
-                    languages = prefs.getDashLanguages()
+                    languages = languages
                 )
             } else {
                 buildDashGenerationAsrRequestBody(
@@ -137,7 +141,7 @@ class DashscopeFileAsrEngine(
                     base64Audio = base64Audio,
                     audio = audio,
                     sampleRate = sampleRate,
-                    languages = prefs.getDashLanguages(),
+                    languages = languages,
                     keepDialect = prefs.dashKeepDialect,
                     disfluencyRemoval = prefs.dashAutoPolish
                 )

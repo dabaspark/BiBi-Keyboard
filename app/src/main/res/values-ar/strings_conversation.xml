@@ -16,4 +16,9 @@
     <string name="conversation_no_speech">لم يتم التعرف على أي كلام. اضغط مع الاستمرار على الميكروفون للمحاولة مجددًا.</string>
     <string name="conversation_translation_failed">تعذرت الترجمة. تحقق من الاتصال أو حزم اللغات التي نزّلتها.</string>
     <string name="conversation_retry">إعادة محاولة الترجمة</string>
+    <string name="conversation_options">إعدادات المحادثة</string>
+    <string name="conversation_refine">تنقيح النص بالذكاء الاصطناعي</string>
+    <string name="conversation_ai_settings">إعدادات ميزات الذكاء الاصطناعي</string>
+    <string name="conversation_refining">جارٍ تنقيح النص…</string>
+    <string name="conversation_refine_fallback">تعذّر تنقيح النص بالذكاء الاصطناعي. سيُستخدم النص الأصلي.</string>
 </resources>

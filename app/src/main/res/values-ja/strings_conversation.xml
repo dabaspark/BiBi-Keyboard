@@ -16,4 +16,9 @@
     <string name="conversation_no_speech">音声が検出されませんでした。マイクを長押ししてやり直してください。</string>
     <string name="conversation_translation_failed">翻訳できませんでした。接続またはダウンロード済みの言語パックを確認してください。</string>
     <string name="conversation_retry">翻訳をやり直す</string>
+    <string name="conversation_options">会話設定</string>
+    <string name="conversation_refine">AIで文字起こしを整える</string>
+    <string name="conversation_ai_settings">AI機能設定</string>
+    <string name="conversation_refining">文字起こしを整えています…</string>
+    <string name="conversation_refine_fallback">AIによる修正を利用できないため、元の文字起こしを使います。</string>
 </resources>

@@ -13,7 +13,9 @@ This Android fork of [BiBi Keyboard](https://github.com/BryceWG/BiBi-Keyboard) a
 
 The prompt and conversation instructions appear in both selected languages.
 
-The conversation page uses your configured speech recognition engine. A streaming engine can update the transcript while you speak. The gear opens BiBi’s shared **Translation Settings**, where you can choose an online service such as Google Translate or use Foxlet with installed language packs. Foxlet translates after you finish speaking.
+The conversation page uses your configured speech recognition engine. A streaming engine can update the transcript while you speak. Open **Translation settings** from the conversation gear to choose an online service such as Google Translate or use Foxlet with installed language packs. Foxlet translates after you finish speaking.
+
+DashScope uses the language of the microphone you hold on models that accept a language hint. After you release the microphone, **Refine transcript with AI** sends the finished text to the LLM configured under **AI Feature Settings**. The refined text is then translated. If the LLM is unavailable or takes too long, BiBi translates the original transcript. Open the conversation gear to turn refinement off or to change your LLM provider.
 
 The **Service** setting applies to both conversation and regular dictation. The **Enable translation** switch controls automatic translation of regular dictation. The conversation page uses the language pair shown at the bottom of its screen.
 

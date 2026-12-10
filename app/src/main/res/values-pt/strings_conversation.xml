@@ -16,4 +16,9 @@
     <string name="conversation_no_speech">Nenhuma fala foi reconhecida. Mantenha pressionado um microfone para tentar novamente.</string>
     <string name="conversation_translation_failed">Não foi possível traduzir. Confira a conexão ou os pacotes de idiomas baixados.</string>
     <string name="conversation_retry">Tentar traduzir novamente</string>
+    <string name="conversation_options">Configurações da conversa</string>
+    <string name="conversation_refine">Refinar a transcrição com IA</string>
+    <string name="conversation_ai_settings">Configurações de IA</string>
+    <string name="conversation_refining">Refinando a transcrição…</string>
+    <string name="conversation_refine_fallback">O refinamento com IA estava indisponível. A transcrição original será usada.</string>
 </resources>

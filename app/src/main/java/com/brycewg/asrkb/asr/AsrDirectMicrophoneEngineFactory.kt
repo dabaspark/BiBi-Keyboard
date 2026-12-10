@@ -14,7 +14,8 @@ internal data class AsrDirectMicrophoneEngineRequest(
     val preferences: AsrEngineModePreferences,
     val source: AsrEngineConstructionSource = AsrEngineConstructionSource.App,
     val onRequestDuration: ((Long) -> Unit)? = null,
-    val modelOverride: AsrRequestModelOverride = AsrRequestModelOverride()
+    val modelOverride: AsrRequestModelOverride = AsrRequestModelOverride(),
+    val languageHint: String? = null
 )
 
 internal data class AsrDirectMicrophoneEnginePlan(
@@ -121,7 +122,8 @@ internal class AsrDirectMicrophoneEngineFactory(
         preferences: AsrEngineModePreferences = prefs.asrEngineModePreferencesSnapshot(),
         source: AsrEngineConstructionSource = AsrEngineConstructionSource.App,
         onRequestDuration: ((Long) -> Unit)? = null,
-        modelOverride: AsrRequestModelOverride = AsrRequestModelOverride()
+        modelOverride: AsrRequestModelOverride = AsrRequestModelOverride(),
+        languageHint: String? = null
     ): StreamingAsrEngine? = createOrNull(
         AsrDirectMicrophoneEngineRequest(
             context = context,
@@ -132,7 +134,8 @@ internal class AsrDirectMicrophoneEngineFactory(
             preferences = preferences,
             source = source,
             onRequestDuration = onRequestDuration,
-            modelOverride = modelOverride
+            modelOverride = modelOverride,
+            languageHint = languageHint
         )
     )
 
@@ -276,7 +279,13 @@ internal object RealAsrDirectMicrophoneEngineConstructorTable : AsrDirectMicroph
         AsrDirectMicrophoneEngineConstructorKey.OpenAiRealtime ->
             OpenAiRealtimeAsrEngine(request.context, request.scope, request.prefs, request.listener)
         AsrDirectMicrophoneEngineConstructorKey.DashscopeStream ->
-            DashscopeStreamAsrEngine(request.context, request.scope, request.prefs, request.listener)
+            DashscopeStreamAsrEngine(
+                request.context,
+                request.scope,
+                request.prefs,
+                request.listener,
+                languageHint = request.languageHint
+            )
         AsrDirectMicrophoneEngineConstructorKey.SonioxStream ->
             SonioxStreamAsrEngine(request.context, request.scope, request.prefs, request.listener)
         AsrDirectMicrophoneEngineConstructorKey.SenseVoicePseudoStream ->

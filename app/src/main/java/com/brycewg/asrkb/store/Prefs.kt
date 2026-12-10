@@ -748,6 +748,10 @@ class Prefs(context: Context) {
     var conversationSourceLanguage: String by stringPref(KEY_CONVERSATION_SOURCE, "zh-Hans")
     var conversationTargetLanguage: String by stringPref(KEY_CONVERSATION_TARGET, "en")
 
+    var conversationRefineTranscript: Boolean
+        get() = sp.getBoolean(KEY_CONVERSATION_REFINE, true)
+        set(value) = sp.edit { putBoolean(KEY_CONVERSATION_REFINE, value) }
+
     var postProcessEnabled: Boolean
         get() = sp.getBoolean(KEY_POSTPROC_ENABLED, false)
         set(value) = sp.edit { putBoolean(KEY_POSTPROC_ENABLED, value) }
