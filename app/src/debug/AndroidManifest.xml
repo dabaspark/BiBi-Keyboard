@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Local-only overlay: the official app already defines this signature permission;
+     a second app with a different signature cannot redefine it. No code or service
+     in this repo references the permission name, so removing it in debug is safe. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <permission
+        android:name="com.brycewg.asrkb.permission.IME_BRIDGE"
+        tools:node="remove" />
+
+    <uses-permission
+        android:name="com.brycewg.asrkb.permission.IME_BRIDGE"
+        tools:node="remove" />
+</manifest>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_translate_conversation">Translate Conversation</string>
+    <string name="conversation_empty_hint">Hold a microphone below and speak. Your words and their translation appear here.</string>
+    <string name="conversation_swap_languages">Swap languages</string>
+    <string name="conversation_mic_cd">%1$s microphone</string>
+    <string name="conversation_clear">Clear conversation</string>
+    <string name="conversation_permission">Allow microphone access to record a conversation.</string>
+    <string name="conversation_listening">Listening… Release to finish.</string>
+    <string name="conversation_finishing">Finishing transcription…</string>
+    <string name="conversation_translating">Translating…</string>
+    <string name="conversation_asr_unavailable">Configure a speech recognition engine in BiBi settings.</string>
+    <string name="conversation_recording_failed">Could not record audio. Hold a microphone to try again.</string>
+    <string name="conversation_no_speech">No speech was recognized. Hold a microphone to try again.</string>
+    <string name="conversation_translation_failed">Could not translate. Check your connection or downloaded language packs.</string>
+    <string name="conversation_retry">Retry translation</string>
+</resources>

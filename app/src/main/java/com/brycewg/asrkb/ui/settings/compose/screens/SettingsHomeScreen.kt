@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Keyboard
@@ -452,6 +453,12 @@ private fun smartSections(
                 summary = snapshot.aiSummary,
                 icon = Icons.Rounded.AutoAwesome,
                 onClick = { onPushRoute(BibiSettingsRoute.Ai) }
+            ),
+            SettingsEntry.Action(
+                id = "translate_conversation",
+                titleRes = R.string.title_translate_conversation,
+                icon = Icons.Rounded.Forum,
+                onClick = { onPushRoute(BibiSettingsRoute.TranslateConversation) }
             ),
             SettingsEntry.Action(
                 id = "translation_settings",

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_translate_conversation">對話翻譯</string>
+    <string name="conversation_empty_hint">按住下方麥克風說話，原文與譯文將顯示在這裡。</string>
+    <string name="conversation_swap_languages">交換語言</string>
+    <string name="conversation_mic_cd">%1$s麥克風</string>
+    <string name="conversation_clear">清空對話</string>
+    <string name="conversation_permission">請允許使用麥克風以錄製對話。</string>
+    <string name="conversation_listening">正在聽寫…放開以結束。</string>
+    <string name="conversation_finishing">正在完成轉寫…</string>
+    <string name="conversation_translating">正在翻譯…</string>
+    <string name="conversation_asr_unavailable">請在應用程式設定中配置語音辨識引擎。</string>
+    <string name="conversation_recording_failed">無法錄音，請按住麥克風重試。</string>
+    <string name="conversation_no_speech">未辨識到語音，請按住麥克風重試。</string>
+    <string name="conversation_translation_failed">翻譯失敗，請檢查網路連線或已下載的語言包。</string>
+    <string name="conversation_retry">重試翻譯</string>
+</resources>

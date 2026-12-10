@@ -102,6 +102,8 @@ internal object PrefsBackup {
         o.put(KEY_TRANSLATION_ONLINE_SOURCE, translationOnlineSourceLanguage)
         o.put(KEY_TRANSLATION_SOURCE, translationSourceLanguage)
         o.put(KEY_TRANSLATION_TARGET, translationTargetLanguage)
+        o.put(KEY_CONVERSATION_SOURCE, conversationSourceLanguage)
+        o.put(KEY_CONVERSATION_TARGET, conversationTargetLanguage)
         o.put(KEY_POSTPROC_ENABLED, postProcessEnabled)
         o.put(KEY_POSTPROC_TYPEWRITER_ENABLED, postprocTypewriterEnabled)
         o.put(KEY_AI_EDIT_DEFAULT_TO_LAST_ASR, aiEditDefaultToLastAsr)
@@ -408,6 +410,8 @@ internal object PrefsBackup {
             optString(KEY_TRANSLATION_ONLINE_SOURCE)?.let { translationOnlineSourceLanguage = it }
             optString(KEY_TRANSLATION_SOURCE)?.let { translationSourceLanguage = it }
             optString(KEY_TRANSLATION_TARGET)?.let { translationTargetLanguage = it }
+            optString(KEY_CONVERSATION_SOURCE)?.let { conversationSourceLanguage = it }
+            optString(KEY_CONVERSATION_TARGET)?.let { conversationTargetLanguage = it }
             optBool(KEY_POSTPROC_ENABLED)?.let { postProcessEnabled = it }
             optBool(KEY_POSTPROC_TYPEWRITER_ENABLED)?.let { postprocTypewriterEnabled = it }
             optBool(KEY_HEADSET_MIC_PRIORITY_ENABLED)?.let { headsetMicPriorityEnabled = it }

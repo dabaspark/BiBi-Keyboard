@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_translate_conversation">对话翻译</string>
+    <string name="conversation_empty_hint">按住下方麦克风说话，原文与译文将显示在这里。</string>
+    <string name="conversation_swap_languages">交换语言</string>
+    <string name="conversation_mic_cd">%1$s麦克风</string>
+    <string name="conversation_clear">清空对话</string>
+    <string name="conversation_permission">请允许使用麦克风以录制对话。</string>
+    <string name="conversation_listening">正在听写…松手结束。</string>
+    <string name="conversation_finishing">正在完成转写…</string>
+    <string name="conversation_translating">正在翻译…</string>
+    <string name="conversation_asr_unavailable">请在应用设置中配置语音识别引擎。</string>
+    <string name="conversation_recording_failed">无法录音，请按住麦克风重试。</string>
+    <string name="conversation_no_speech">未识别到语音，请按住麦克风重试。</string>
+    <string name="conversation_translation_failed">翻译失败，请检查网络连接或已下载的语言包。</string>
+    <string name="conversation_retry">重试翻译</string>
+</resources>

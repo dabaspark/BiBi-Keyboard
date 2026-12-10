@@ -122,6 +122,7 @@ class SettingsHostViewModel(
         BibiSettingsRoute.Asr,
         BibiSettingsRoute.Ai,
         BibiSettingsRoute.Translation,
+        BibiSettingsRoute.TranslateConversation,
         BibiSettingsRoute.PromptSelection,
         BibiSettingsRoute.PromptSelectionPreview,
         BibiSettingsRoute.History,

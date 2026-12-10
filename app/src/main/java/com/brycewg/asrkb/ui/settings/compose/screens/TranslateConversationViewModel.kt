@@ -1,0 +1,359 @@
+/**
+ * 对话翻译页状态：语言选择、录音与实时翻译。
+ *
+ * 归属模块：ui/settings/compose/screens
+ */
+package com.brycewg.asrkb.ui.settings.compose.screens
+
+import android.content.Context
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.brycewg.asrkb.R
+import com.brycewg.asrkb.asr.AsrDirectMicrophoneEngineFactory
+import com.brycewg.asrkb.asr.CancelableAsrEngine
+import com.brycewg.asrkb.asr.StreamingAsrEngine
+import com.brycewg.asrkb.store.Prefs
+import com.brycewg.asrkb.translation.FoxletTranslationService
+import com.brycewg.asrkb.translation.OnlineTranslationService
+import com.brycewg.asrkb.translation.TranslationModelCatalog
+import com.brycewg.asrkb.translation.TranslationVendor
+import com.brycewg.asrkb.translation.supportsFoxletTranslation
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+internal class TranslateConversationViewModel(
+    private val context: Context,
+    private val prefs: Prefs,
+    private val createEngine: (CoroutineScope, StreamingAsrEngine.Listener) -> StreamingAsrEngine? = { scope, listener ->
+        AsrDirectMicrophoneEngineFactory().createOrNull(context, scope, prefs, listener)
+    },
+    private val translate: suspend (TranslationVendor, String, String, String) -> String = { vendor, text, source, target ->
+        translateConversationText(context, vendor, text, source, target)
+    }
+) : ViewModel() {
+    enum class Side { A, B }
+
+    enum class Phase { Listening, Finishing, Translating, Done, RecognitionFailed, TranslationFailed }
+
+    data class Utterance(
+        val id: Long,
+        val side: Side,
+        val source: String,
+        val target: String,
+        val vendor: TranslationVendor,
+        val original: String = "",
+        val translation: String = "",
+        val phase: Phase = Phase.Listening,
+        val error: String? = null
+    )
+
+    data class UiState(
+        val langA: String,
+        val langB: String,
+        val pickerSide: Side? = null,
+        val messages: List<Utterance> = emptyList(),
+        val activeSide: Side? = null,
+        val amplitude: Float = 0f
+    )
+
+    private val _uiState = MutableStateFlow(
+        UiState(
+            langA = prefs.conversationSourceLanguage,
+            langB = prefs.conversationTargetLanguage
+        )
+    )
+    val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+
+    private var nextId = 0L
+    private var recording: Recording? = null
+    private val finalTranslations = mutableMapOf<Long, Job>()
+
+    private class Recording(val id: Long, val engine: StreamingAsrEngine) {
+        var finishing = false
+        var partialTranslation: Job? = null
+        var timeout: Job? = null
+    }
+
+    fun openPicker(side: Side) {
+        _uiState.update { it.copy(pickerSide = side) }
+    }
+
+    fun closePicker() {
+        _uiState.update { it.copy(pickerSide = null) }
+    }
+
+    fun selectLanguage(side: Side, tag: String) {
+        val current = _uiState.value
+        // 两侧语言不允许相同：选中对方语言时直接交换。
+        val (a, b) = when (side) {
+            Side.A -> if (tag == current.langB) current.langB to current.langA else tag to current.langB
+            Side.B -> if (tag == current.langA) current.langB to current.langA else current.langA to tag
+        }
+        persist(a, b)
+        _uiState.update { it.copy(langA = a, langB = b, pickerSide = null) }
+    }
+
+    fun swapLanguages() {
+        val current = _uiState.value
+        persist(current.langB, current.langA)
+        _uiState.update { it.copy(langA = current.langB, langB = current.langA) }
+    }
+
+    fun startRecording(side: Side): Long? {
+        if (recording != null) return null
+        val state = _uiState.value
+        val id = ++nextId
+        val message = Utterance(
+            id = id,
+            side = side,
+            source = if (side == Side.A) state.langA else state.langB,
+            target = if (side == Side.A) state.langB else state.langA,
+            vendor = TranslationVendor.fromId(prefs.translationVendor)
+        )
+        _uiState.update { it.copy(messages = it.messages + message, activeSide = side, amplitude = 0f) }
+        try {
+            val engine = createEngine(viewModelScope, listener(id))
+            if (engine == null) {
+                failRecognition(id, context.getString(R.string.conversation_asr_unavailable))
+                return null
+            }
+            val session = Recording(id, engine)
+            recording = session
+            engine.start()
+            return id.takeIf { recording === session }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not start conversation recording", e)
+            failRecognition(id, context.getString(R.string.conversation_recording_failed))
+            return null
+        }
+    }
+
+    fun finishRecording(id: Long) {
+        val session = recording?.takeIf { it.id == id && !it.finishing } ?: return
+        awaitRecognition(session)
+        try {
+            session.engine.stop()
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not finish conversation recording", e)
+            failRecognition(id, context.getString(R.string.conversation_recording_failed))
+        }
+    }
+
+    fun toggleRecording(side: Side) {
+        val session = recording
+        if (session == null) {
+            startRecording(side)
+        } else if (_uiState.value.activeSide == side) {
+            finishRecording(session.id)
+        }
+    }
+
+    private fun awaitRecognition(session: Recording) {
+        if (session.finishing) return
+        session.finishing = true
+        updateMessage(session.id) { it.copy(phase = Phase.Finishing) }
+        _uiState.update { it.copy(activeSide = null, amplitude = 0f) }
+        session.timeout = viewModelScope.launch {
+            delay(RECOGNITION_TIMEOUT_MS)
+            val lastPartial = message(session.id)?.original.orEmpty()
+            if (lastPartial.isBlank()) {
+                failRecognition(session.id, context.getString(R.string.recording_test_error_transcribe_timeout))
+            } else {
+                completeRecognition(session.id, lastPartial)
+            }
+        }
+    }
+
+    private fun listener(id: Long): StreamingAsrEngine.Listener = object : StreamingAsrEngine.Listener {
+        override fun onPartial(text: String) {
+            viewModelScope.launch {
+                val session = recording?.takeIf { it.id == id } ?: return@launch
+                if (text.isBlank()) return@launch
+                updateMessage(id) { it.copy(original = text) }
+                if (message(id)?.vendor?.offline == false && session.partialTranslation == null) {
+                    session.partialTranslation = viewModelScope.launch { translatePartials(id) }
+                }
+            }
+        }
+
+        override fun onFinal(text: String) {
+            viewModelScope.launch {
+                if (recording?.id == id) completeRecognition(id, text)
+            }
+        }
+
+        override fun onError(message: String) {
+            viewModelScope.launch {
+                if (recording?.id == id) failRecognition(id, message)
+            }
+        }
+
+        override fun onStopped() {
+            viewModelScope.launch {
+                recording?.takeIf { it.id == id }?.let(::awaitRecognition)
+            }
+        }
+
+        override fun onAmplitude(amplitude: Float) {
+            viewModelScope.launch {
+                if (recording?.let { it.id == id && !it.finishing } == true) {
+                    _uiState.update { it.copy(amplitude = amplitude.coerceIn(0f, 1f)) }
+                }
+            }
+        }
+    }
+
+    private suspend fun translatePartials(id: Long) {
+        var requested = ""
+        while (recording?.id == id) {
+            val current = message(id) ?: return
+            if (current.original != requested) {
+                requested = current.original
+                try {
+                    val result = translate(current.vendor, requested, current.source, current.target)
+                    currentCoroutineContext().ensureActive()
+                    if (result.isNotBlank()) updateMessage(id) { it.copy(translation = result) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.d(TAG, "Partial conversation translation failed", e)
+                }
+            }
+            delay(PARTIAL_TRANSLATION_INTERVAL_MS)
+        }
+    }
+
+    private fun completeRecognition(id: Long, text: String) {
+        val original = text.ifBlank { message(id)?.original.orEmpty() }
+        if (original.isBlank()) {
+            failRecognition(id, context.getString(R.string.conversation_no_speech))
+            return
+        }
+        releaseRecording()
+        updateMessage(id) { it.copy(original = original) }
+        translateFinal(id)
+    }
+
+    private fun failRecognition(id: Long, error: String) {
+        releaseRecording()
+        updateMessage(id) { it.copy(phase = Phase.RecognitionFailed, error = error) }
+    }
+
+    fun retryTranslation(id: Long) {
+        if (message(id)?.phase != Phase.TranslationFailed) return
+        updateMessage(id) { it.copy(vendor = TranslationVendor.fromId(prefs.translationVendor)) }
+        translateFinal(id)
+    }
+
+    private fun translateFinal(id: Long) {
+        val current = message(id) ?: return
+        updateMessage(id) { it.copy(phase = Phase.Translating, error = null) }
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            try {
+                val result = translate(current.vendor, current.original, current.source, current.target)
+                ensureActive()
+                check(result.isNotBlank())
+                updateMessage(id) { it.copy(translation = result, phase = Phase.Done) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Final conversation translation failed", e)
+                updateMessage(id) {
+                    it.copy(translation = "", phase = Phase.TranslationFailed)
+                }
+            } finally {
+                finalTranslations.remove(id)
+            }
+        }
+        finalTranslations[id] = job
+        job.start()
+    }
+
+    fun cancelRecording() {
+        val id = recording?.id ?: return
+        releaseRecording()
+        _uiState.update { it.copy(messages = it.messages.filterNot { message -> message.id == id }) }
+    }
+
+    fun clearConversation() {
+        releaseRecording()
+        finalTranslations.values.toList().forEach(Job::cancel)
+        finalTranslations.clear()
+        _uiState.update { it.copy(messages = emptyList()) }
+    }
+
+    private fun releaseRecording() {
+        val session = recording
+        recording = null
+        _uiState.update { it.copy(activeSide = null, amplitude = 0f) }
+        if (session == null) return
+        session.timeout?.cancel()
+        session.partialTranslation?.cancel()
+        try {
+            val engine = session.engine
+            if (engine is CancelableAsrEngine) {
+                engine.cancel()
+            } else if (engine.isRunning) {
+                engine.stop()
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not release conversation recording", e)
+        }
+    }
+
+    private fun message(id: Long): Utterance? = _uiState.value.messages.find { it.id == id }
+
+    private fun updateMessage(id: Long, transform: (Utterance) -> Utterance) {
+        _uiState.update { state ->
+            state.copy(messages = state.messages.map { if (it.id == id) transform(it) else it })
+        }
+    }
+
+    override fun onCleared() {
+        releaseRecording()
+        super.onCleared()
+    }
+
+    private fun persist(a: String, b: String) {
+        prefs.conversationSourceLanguage = a
+        prefs.conversationTargetLanguage = b
+    }
+
+    companion object {
+        private const val TAG = "TranslateConversation"
+        private const val PARTIAL_TRANSLATION_INTERVAL_MS = 800L
+        private const val RECOGNITION_TIMEOUT_MS = 120_000L
+
+        val languages: List<String> = TranslationVendor.Microsoft.languages
+    }
+}
+
+private suspend fun translateConversationText(
+    context: Context,
+    vendor: TranslationVendor,
+    text: String,
+    source: String,
+    target: String
+): String = if (vendor.offline) {
+    withContext(Dispatchers.Default) {
+        check(supportsFoxletTranslation())
+        val route = TranslationModelCatalog(context).route(source, target)
+        check(route.isNotEmpty())
+        FoxletTranslationService.translate(context, text, route)
+    }
+} else {
+    OnlineTranslationService.translate(vendor, text, source, target)
+}

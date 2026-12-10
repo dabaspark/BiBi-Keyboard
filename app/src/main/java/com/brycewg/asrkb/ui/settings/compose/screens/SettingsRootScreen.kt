@@ -217,6 +217,12 @@ private fun SettingsRouteContent(
             onBack = { onPopRoute() }
         )
 
+        BibiSettingsRoute.TranslateConversation -> TranslateConversationScreen(
+            uiMode = uiState.uiMode,
+            onBack = { onPopRoute() },
+            onOpenTranslationSettings = { onPushRoute(BibiSettingsRoute.Translation) }
+        )
+
         BibiSettingsRoute.Ai -> AiSettingsScreen(
             uiMode = uiState.uiMode,
             onBack = { onPopRoute() },

@@ -45,6 +45,24 @@
 
 ---
 
+## Translate Conversation
+
+This fork adds a **Translate Conversation** page under the **Smart** tab on the BiBi app home screen.
+
+1. Select the two languages at the bottom of the page. Use the swap button to reverse their positions.
+2. Hold the microphone under the language you’re speaking. Grant microphone access when prompted, then hold the button again.
+3. Release the microphone to finish. Each card shows the original transcript above its translation. The card color matches the microphone used.
+
+The page uses BiBi’s configured speech recognition engine. Streaming engines can update the transcript while you speak. Online translation services can translate those partial results, and Foxlet translates the final transcript using installed language packs. Conversation cards stay in memory and can be cleared from the page.
+
+The gear opens BiBi’s shared **Translation Settings**. The **Service** selection applies to conversations and regular dictation. The **Enable translation** switch controls automatic translation for regular dictation. The conversation page translates using its own language pair regardless of that switch.
+
+### Build the debug APK
+
+Use JDK 21 and Android SDK platform `android-37.0`. On Windows, run `gradlew.bat :app:assembleDebug` from the repository root. The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+The debug APK installs as `com.brycewg.asrkb.debug` alongside the official BiBi app. It has its own settings. Use BiBi’s settings export and import to transfer your speech recognition configuration, or configure a speech engine in the debug app.
+
 ## 📱 UI Showcase
 
 <div align="center">

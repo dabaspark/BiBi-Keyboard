@@ -67,6 +67,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Local-only: install alongside the official OSS app (different signature).
+            applicationIdSuffix = ".debug"
+        }
         release {
             // 统一开启代码压缩和资源收缩
             isMinifyEnabled = true

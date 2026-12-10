@@ -45,6 +45,12 @@
 
 ---
 
+## 对话翻译
+
+此分支在应用首页的智能功能区新增了 **对话翻译**。在页面底部选择两种语言，按住所说语言下方的麦克风，松手结束。对话卡片会显示原文和译文。
+
+使用方法、翻译服务设置和调试版 APK 构建说明见 [Translate Conversation](README_EN.md#translate-conversation)。
+
 ## 📱 界面预览
 
 <div align="center">
