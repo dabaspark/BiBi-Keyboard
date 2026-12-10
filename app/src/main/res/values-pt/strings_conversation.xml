@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conversation_empty_hint">Mantenha pressionado um dos microfones abaixo e fale. Suas palavras e a tradução aparecerão aqui.</string>
+    <string name="conversation_swap_languages">Trocar idiomas</string>
+    <string name="conversation_mic_cd">Microfone para %1$s</string>
+    <string name="conversation_clear">Limpar conversa</string>
+    <string name="conversation_settings">Configurações de tradução</string>
+    <string name="conversation_permission">Permita o acesso ao microfone para gravar a conversa.</string>
+    <string name="conversation_listening">Ouvindo… Solte para terminar.</string>
+    <string name="conversation_finishing">Finalizando a transcrição…</string>
+    <string name="conversation_translating">Traduzindo…</string>
+    <string name="conversation_asr_unavailable">Configure um mecanismo de reconhecimento de voz nas configurações do BiBi.</string>
+    <string name="conversation_recording_failed">Não foi possível gravar o áudio. Mantenha pressionado um microfone para tentar novamente.</string>
+    <string name="conversation_recognition_failed">O reconhecimento de voz falhou. Confira as configurações e tente novamente.</string>
+    <string name="conversation_transcribe_timeout">A transcrição demorou demais. Mantenha pressionado um microfone para tentar novamente.</string>
+    <string name="conversation_no_speech">Nenhuma fala foi reconhecida. Mantenha pressionado um microfone para tentar novamente.</string>
+    <string name="conversation_translation_failed">Não foi possível traduzir. Confira a conexão ou os pacotes de idiomas baixados.</string>
+    <string name="conversation_retry">Tentar traduzir novamente</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conversation_empty_hint">Maintenez un microphone ci-dessous enfoncé et parlez. Vos paroles et leur traduction s’afficheront ici.</string>
+    <string name="conversation_swap_languages">Intervertir les langues</string>
+    <string name="conversation_mic_cd">Microphone pour %1$s</string>
+    <string name="conversation_clear">Effacer la conversation</string>
+    <string name="conversation_settings">Paramètres de traduction</string>
+    <string name="conversation_permission">Autorisez l’accès au microphone pour enregistrer la conversation.</string>
+    <string name="conversation_listening">Écoute en cours… Relâchez pour terminer.</string>
+    <string name="conversation_finishing">Finalisation de la transcription…</string>
+    <string name="conversation_translating">Traduction en cours…</string>
+    <string name="conversation_asr_unavailable">Configurez un moteur de reconnaissance vocale dans les paramètres de BiBi.</string>
+    <string name="conversation_recording_failed">L’enregistrement a échoué. Maintenez un microphone enfoncé pour réessayer.</string>
+    <string name="conversation_recognition_failed">La reconnaissance vocale a échoué. Vérifiez les paramètres et réessayez.</string>
+    <string name="conversation_transcribe_timeout">La transcription a pris trop de temps. Maintenez un microphone enfoncé pour réessayer.</string>
+    <string name="conversation_no_speech">Aucune parole n’a été reconnue. Maintenez un microphone enfoncé pour réessayer.</string>
+    <string name="conversation_translation_failed">La traduction a échoué. Vérifiez la connexion ou les packs de langues téléchargés.</string>
+    <string name="conversation_retry">Réessayer la traduction</string>
+</resources>

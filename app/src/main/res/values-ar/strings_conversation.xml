@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conversation_empty_hint">اضغط مع الاستمرار على أحد الميكروفونين في الأسفل وتحدث. سيظهر كلامك وترجمته هنا.</string>
+    <string name="conversation_swap_languages">تبديل اللغتين</string>
+    <string name="conversation_mic_cd">ميكروفون %1$s</string>
+    <string name="conversation_clear">مسح المحادثة</string>
+    <string name="conversation_settings">إعدادات الترجمة</string>
+    <string name="conversation_permission">اسمح بالوصول إلى الميكروفون لتسجيل المحادثة.</string>
+    <string name="conversation_listening">جارٍ الاستماع… ارفع إصبعك للإنهاء.</string>
+    <string name="conversation_finishing">جارٍ إكمال النسخ النصي…</string>
+    <string name="conversation_translating">جارٍ الترجمة…</string>
+    <string name="conversation_asr_unavailable">اضبط محرك التعرف على الكلام في إعدادات BiBi.</string>
+    <string name="conversation_recording_failed">تعذر تسجيل الصوت. اضغط مع الاستمرار على الميكروفون للمحاولة مجددًا.</string>
+    <string name="conversation_recognition_failed">تعذر التعرف على الكلام. تحقق من إعدادات التعرف على الكلام وحاول مجددًا.</string>
+    <string name="conversation_transcribe_timeout">انتهت مهلة النسخ النصي. اضغط مع الاستمرار على الميكروفون للمحاولة مجددًا.</string>
+    <string name="conversation_no_speech">لم يتم التعرف على أي كلام. اضغط مع الاستمرار على الميكروفون للمحاولة مجددًا.</string>
+    <string name="conversation_translation_failed">تعذرت الترجمة. تحقق من الاتصال أو حزم اللغات التي نزّلتها.</string>
+    <string name="conversation_retry">إعادة محاولة الترجمة</string>
+</resources>

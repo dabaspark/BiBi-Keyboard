@@ -7,6 +7,7 @@ package com.brycewg.asrkb.ui.settings.compose.screens
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.brycewg.asrkb.R
@@ -35,7 +36,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal class TranslateConversationViewModel(
-    private val context: Context,
+    context: Context,
     private val prefs: Prefs,
     private val createEngine: (CoroutineScope, StreamingAsrEngine.Listener) -> StreamingAsrEngine? = { scope, listener ->
         AsrDirectMicrophoneEngineFactory().createOrNull(context, scope, prefs, listener)
@@ -57,6 +58,7 @@ internal class TranslateConversationViewModel(
         val original: String = "",
         val translation: String = "",
         val phase: Phase = Phase.Listening,
+        @param:StringRes val errorRes: Int? = null,
         val error: String? = null
     )
 
@@ -127,7 +129,7 @@ internal class TranslateConversationViewModel(
         try {
             val engine = createEngine(viewModelScope, listener(id))
             if (engine == null) {
-                failRecognition(id, context.getString(R.string.conversation_asr_unavailable))
+                failRecognition(id, R.string.conversation_asr_unavailable)
                 return null
             }
             val session = Recording(id, engine)
@@ -136,7 +138,7 @@ internal class TranslateConversationViewModel(
             return id.takeIf { recording === session }
         } catch (e: Exception) {
             Log.w(TAG, "Could not start conversation recording", e)
-            failRecognition(id, context.getString(R.string.conversation_recording_failed))
+            failRecognition(id, R.string.conversation_recording_failed)
             return null
         }
     }
@@ -148,7 +150,7 @@ internal class TranslateConversationViewModel(
             session.engine.stop()
         } catch (e: Exception) {
             Log.w(TAG, "Could not finish conversation recording", e)
-            failRecognition(id, context.getString(R.string.conversation_recording_failed))
+            failRecognition(id, R.string.conversation_recording_failed)
         }
     }
 
@@ -170,7 +172,7 @@ internal class TranslateConversationViewModel(
             delay(RECOGNITION_TIMEOUT_MS)
             val lastPartial = message(session.id)?.original.orEmpty()
             if (lastPartial.isBlank()) {
-                failRecognition(session.id, context.getString(R.string.recording_test_error_transcribe_timeout))
+                failRecognition(session.id, R.string.conversation_transcribe_timeout)
             } else {
                 completeRecognition(session.id, lastPartial)
             }
@@ -197,7 +199,7 @@ internal class TranslateConversationViewModel(
 
         override fun onError(message: String) {
             viewModelScope.launch {
-                if (recording?.id == id) failRecognition(id, message)
+                if (recording?.id == id) failRecognition(id, R.string.conversation_recognition_failed, message)
             }
         }
 
@@ -239,7 +241,7 @@ internal class TranslateConversationViewModel(
     private fun completeRecognition(id: Long, text: String) {
         val original = text.ifBlank { message(id)?.original.orEmpty() }
         if (original.isBlank()) {
-            failRecognition(id, context.getString(R.string.conversation_no_speech))
+            failRecognition(id, R.string.conversation_no_speech)
             return
         }
         releaseRecording()
@@ -247,9 +249,9 @@ internal class TranslateConversationViewModel(
         translateFinal(id)
     }
 
-    private fun failRecognition(id: Long, error: String) {
+    private fun failRecognition(id: Long, @StringRes errorRes: Int, error: String? = null) {
         releaseRecording()
-        updateMessage(id) { it.copy(phase = Phase.RecognitionFailed, error = error) }
+        updateMessage(id) { it.copy(phase = Phase.RecognitionFailed, errorRes = errorRes, error = error) }
     }
 
     fun retryTranslation(id: Long) {
@@ -260,7 +262,7 @@ internal class TranslateConversationViewModel(
 
     private fun translateFinal(id: Long) {
         val current = message(id) ?: return
-        updateMessage(id) { it.copy(phase = Phase.Translating, error = null) }
+        updateMessage(id) { it.copy(phase = Phase.Translating, errorRes = null, error = null) }
         val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
             try {
                 val result = translate(current.vendor, current.original, current.source, current.target)

@@ -14,4 +14,7 @@
     <string name="conversation_no_speech">No speech was recognized. Hold a microphone to try again.</string>
     <string name="conversation_translation_failed">Could not translate. Check your connection or downloaded language packs.</string>
     <string name="conversation_retry">Retry translation</string>
+    <string name="conversation_settings">Translation settings</string>
+    <string name="conversation_recognition_failed">Speech recognition failed. Check the speech recognition settings and try again.</string>
+    <string name="conversation_transcribe_timeout">Transcription timed out. Hold a microphone to try again.</string>
 </resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conversation_empty_hint">Нажмите и удерживайте один из микрофонов внизу и говорите. Здесь появятся ваши слова и перевод.</string>
+    <string name="conversation_swap_languages">Поменять языки местами</string>
+    <string name="conversation_mic_cd">Микрофон для языка %1$s</string>
+    <string name="conversation_clear">Очистить разговор</string>
+    <string name="conversation_settings">Настройки перевода</string>
+    <string name="conversation_permission">Разрешите доступ к микрофону, чтобы записать разговор.</string>
+    <string name="conversation_listening">Слушаю… Отпустите, чтобы закончить.</string>
+    <string name="conversation_finishing">Завершаем распознавание речи…</string>
+    <string name="conversation_translating">Переводим…</string>
+    <string name="conversation_asr_unavailable">Настройте распознавание речи в настройках BiBi.</string>
+    <string name="conversation_recording_failed">Не удалось записать звук. Нажмите и удерживайте микрофон, чтобы попробовать снова.</string>
+    <string name="conversation_recognition_failed">Не удалось распознать речь. Проверьте настройки распознавания и попробуйте снова.</string>
+    <string name="conversation_transcribe_timeout">Время ожидания распознавания истекло. Нажмите и удерживайте микрофон, чтобы попробовать снова.</string>
+    <string name="conversation_no_speech">Речь не обнаружена. Нажмите и удерживайте микрофон, чтобы попробовать снова.</string>
+    <string name="conversation_translation_failed">Не удалось перевести. Проверьте подключение или загруженные языковые пакеты.</string>
+    <string name="conversation_retry">Повторить перевод</string>
+</resources>

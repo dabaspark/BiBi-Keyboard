@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conversation_empty_hint">下のマイクを長押しして話してください。話した内容と翻訳がここに表示されます。</string>
+    <string name="conversation_swap_languages">言語を入れ替える</string>
+    <string name="conversation_mic_cd">%1$sのマイク</string>
+    <string name="conversation_clear">会話を消去</string>
+    <string name="conversation_settings">翻訳設定</string>
+    <string name="conversation_permission">会話を録音するには、マイクへのアクセスを許可してください。</string>
+    <string name="conversation_listening">聞き取り中…指を離して終了。</string>
+    <string name="conversation_finishing">文字起こしを完了しています…</string>
+    <string name="conversation_translating">翻訳中…</string>
+    <string name="conversation_asr_unavailable">BiBiの設定で音声認識エンジンを設定してください。</string>
+    <string name="conversation_recording_failed">録音できませんでした。マイクを長押ししてやり直してください。</string>
+    <string name="conversation_recognition_failed">音声を認識できませんでした。音声認識設定を確認し、やり直してください。</string>
+    <string name="conversation_transcribe_timeout">文字起こしがタイムアウトしました。マイクを長押ししてやり直してください。</string>
+    <string name="conversation_no_speech">音声が検出されませんでした。マイクを長押ししてやり直してください。</string>
+    <string name="conversation_translation_failed">翻訳できませんでした。接続またはダウンロード済みの言語パックを確認してください。</string>
+    <string name="conversation_retry">翻訳をやり直す</string>
+</resources>

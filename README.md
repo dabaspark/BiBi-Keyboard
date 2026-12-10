@@ -9,7 +9,9 @@ This Android fork of [BiBi Keyboard](https://github.com/BryceWG/BiBi-Keyboard) a
 1. Download the APK on a 64-bit ARM phone running Android 8.0 or later. Open it to install the debug build alongside the official BiBi app.
 2. Configure a speech recognition provider in BiBi’s **Speech Recognition Settings**. If you already use BiBi, you can export your settings there and import them into the debug app.
 3. In the app, open **Smart → Translate Conversation**. Choose the two languages at the bottom of the page.
-4. Hold the microphone for the language you’re speaking, then release it to finish. If Android asks for microphone access, allow it and hold the button again.
+4. Hold the microphone for the language you’re speaking. Its ring pulses and the **Listening** prompt appears. Release the button to finish. If Android asks for microphone access, allow it and hold the button again.
+
+The prompt and conversation instructions appear in both selected languages.
 
 The conversation page uses your configured speech recognition engine. A streaming engine can update the transcript while you speak. The gear opens BiBi’s shared **Translation Settings**, where you can choose an online service such as Google Translate or use Foxlet with installed language packs. Foxlet translates after you finish speaking.
 

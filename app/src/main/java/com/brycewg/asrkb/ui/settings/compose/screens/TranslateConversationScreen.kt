@@ -8,11 +8,18 @@
 package com.brycewg.asrkb.ui.settings.compose.screens
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.scrollBy
@@ -62,12 +69,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -122,6 +133,7 @@ internal fun TranslateConversationScreen(
         }
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val languages = rememberConversationLanguages(state.langA, state.langB)
     val haptic = LocalSettingsHapticTap.current
     var permissionDenied by remember { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -151,13 +163,13 @@ internal fun TranslateConversationScreen(
                 ConversationAction(
                     uiMode,
                     Icons.Rounded.DeleteOutline,
-                    stringResource(R.string.conversation_clear)
+                    languages.description(R.string.conversation_clear)
                 ) {
                     haptic()
                     viewModel.clearConversation()
                 }
             }
-            ConversationAction(uiMode, Icons.Rounded.Settings, stringResource(R.string.title_translation_settings)) {
+            ConversationAction(uiMode, Icons.Rounded.Settings, languages.description(R.string.conversation_settings)) {
                 haptic()
                 viewModel.cancelRecording()
                 onOpenTranslationSettings()
@@ -167,6 +179,7 @@ internal fun TranslateConversationScreen(
             ConversationControlBar(
                 uiMode = uiMode,
                 state = state,
+                languages = languages,
                 onOpenPicker = viewModel::openPicker,
                 onClosePicker = viewModel::closePicker,
                 onSelectLanguage = viewModel::selectLanguage,
@@ -179,23 +192,25 @@ internal fun TranslateConversationScreen(
     ) { innerPadding, _ ->
         Column(Modifier.fillMaxSize().padding(innerPadding)) {
             if (permissionDenied) {
-                ConversationText(
+                ConversationGuidance(
                     uiMode,
-                    stringResource(R.string.conversation_permission),
+                    languages,
+                    R.string.conversation_permission,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 if (state.messages.isEmpty()) {
-                    ConversationText(
+                    ConversationGuidance(
                         uiMode = uiMode,
-                        text = stringResource(R.string.conversation_empty_hint),
+                        languages = languages,
+                        textRes = R.string.conversation_empty_hint,
                         secondary = true,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 32.dp)
                     )
                 } else {
-                    ConversationTranscript(uiMode, state.messages, viewModel::retryTranslation)
+                    ConversationTranscript(uiMode, languages, state.messages, viewModel::retryTranslation)
                 }
             }
         }
@@ -218,6 +233,7 @@ private fun ConversationAction(
 @Composable
 private fun ConversationTranscript(
     uiMode: BibiUiMode,
+    languages: ConversationLanguages,
     messages: List<Utterance>,
     onRetry: (Long) -> Unit
 ) {
@@ -244,22 +260,27 @@ private fun ConversationTranscript(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(messages, key = { it.id }) { message ->
-            ConversationCard(uiMode, message, onRetry)
+            ConversationCard(uiMode, languages, message, onRetry)
         }
     }
 }
 
 @Composable
-private fun ConversationCard(uiMode: BibiUiMode, message: Utterance, onRetry: (Long) -> Unit) {
+private fun ConversationCard(
+    uiMode: BibiUiMode,
+    languages: ConversationLanguages,
+    message: Utterance,
+    onRetry: (Long) -> Unit
+) {
     val tint = if (message.side == Side.A) ConversationBlue else ConversationGreen
     val status = when (message.phase) {
-        Phase.Listening -> stringResource(R.string.conversation_listening)
-        Phase.Finishing -> stringResource(R.string.conversation_finishing)
-        Phase.Translating -> stringResource(R.string.conversation_translating)
-        Phase.RecognitionFailed -> message.error
-        Phase.TranslationFailed -> stringResource(R.string.conversation_translation_failed)
-        Phase.Done -> null
+        Phase.Finishing -> R.string.conversation_finishing
+        Phase.Translating -> R.string.conversation_translating
+        Phase.RecognitionFailed -> message.errorRes
+        Phase.TranslationFailed -> R.string.conversation_translation_failed
+        Phase.Listening, Phase.Done -> null
     }
+    if (message.original.isBlank() && message.translation.isBlank() && status == null) return
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -272,12 +293,15 @@ private fun ConversationCard(uiMode: BibiUiMode, message: Utterance, onRetry: (L
             HorizontalDivider(color = tint.copy(alpha = 0.35f))
             ConversationText(uiMode, message.translation, bold = true)
         }
-        if (status != null) ConversationText(uiMode, status, secondary = true)
+        if (status != null) ConversationGuidance(uiMode, languages, status, secondary = true)
+        if (!message.error.isNullOrBlank()) ConversationText(uiMode, message.error, secondary = true)
         if (message.phase == Phase.TranslationFailed) {
-            ConversationText(
+            ConversationGuidance(
                 uiMode,
-                stringResource(R.string.conversation_retry),
+                languages,
+                R.string.conversation_retry,
                 modifier = Modifier
+                    .semantics(mergeDescendants = true) { }
                     .clickable(role = Role.Button) { onRetry(message.id) }
                     .padding(vertical = 8.dp),
                 bold = true
@@ -290,6 +314,7 @@ private fun ConversationCard(uiMode: BibiUiMode, message: Utterance, onRetry: (L
 private fun ConversationControlBar(
     uiMode: BibiUiMode,
     state: TranslateConversationViewModel.UiState,
+    languages: ConversationLanguages,
     onOpenPicker: (TranslateConversationViewModel.Side) -> Unit,
     onClosePicker: () -> Unit,
     onSelectLanguage: (TranslateConversationViewModel.Side, String) -> Unit,
@@ -299,7 +324,7 @@ private fun ConversationControlBar(
     onMicAction: (Side) -> Unit
 ) {
     val haptic = LocalSettingsHapticTap.current
-    val swapDescription = stringResource(R.string.conversation_swap_languages)
+    val swapDescription = languages.description(R.string.conversation_swap_languages)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -307,6 +332,21 @@ private fun ConversationControlBar(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        if (state.activeSide != null) {
+            val tint = if (state.activeSide == Side.A) ConversationBlue else ConversationGreen
+            ConversationGuidance(
+                uiMode,
+                languages,
+                R.string.conversation_listening,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .background(tint.copy(alpha = 0.18f), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                textAlign = TextAlign.Center,
+                bold = true
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -353,10 +393,7 @@ private fun ConversationControlBar(
         ) {
             ConversationMicButton(
                 color = ConversationBlue,
-                description = stringResource(
-                    R.string.conversation_mic_cd,
-                    languagePillLabel(state.langA)
-                ),
+                description = languages.microphoneDescription(state.langA),
                 active = state.activeSide == Side.A,
                 amplitude = state.amplitude,
                 onDown = { onMicDown(Side.A) },
@@ -365,10 +402,7 @@ private fun ConversationControlBar(
             )
             ConversationMicButton(
                 color = ConversationGreen,
-                description = stringResource(
-                    R.string.conversation_mic_cd,
-                    languagePillLabel(state.langB)
-                ),
+                description = languages.microphoneDescription(state.langB),
                 active = state.activeSide == Side.B,
                 amplitude = state.amplitude,
                 onDown = { onMicDown(Side.B) },
@@ -500,9 +534,19 @@ private fun ConversationMicButton(
     val currentDown by rememberUpdatedState(onDown)
     val currentUp by rememberUpdatedState(onUp)
     val currentHaptic by rememberUpdatedState(haptic)
+    val pulse = if (active) {
+        rememberInfiniteTransition(label = "Recording halo").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing)),
+            label = "Microphone pulse"
+        )
+    } else {
+        null
+    }
     Box(
         modifier = Modifier
-            .size(84.dp)
+            .size(96.dp)
             .semantics {
                 role = Role.Button
                 onClick {
@@ -522,22 +566,79 @@ private fun ConversationMicButton(
                     }
                 })
             }
-            .border(
-                width = if (active) (2f + 4f * amplitude).dp else 0.dp,
-                color = if (active) color.copy(alpha = 0.55f) else Color.Transparent,
-                shape = CircleShape
-            )
-            .padding(4.dp)
-            .clip(CircleShape)
-            .background(color),
+            .drawBehind {
+                if (pulse != null) {
+                    drawCircle(color.copy(alpha = 0.22f), radius = 46.dp.toPx())
+                    val progress = pulse.value
+                    drawCircle(
+                        color = color.copy(alpha = 0.7f - 0.45f * progress),
+                        radius = (39f + 6f * progress + 2f * amplitude).dp.toPx(),
+                        style = Stroke(width = 2.dp.toPx())
+                    )
+                }
+            },
         contentAlignment = Alignment.Center
     ) {
-        Icon(
-            Icons.Rounded.Mic,
-            contentDescription = description,
-            tint = Color.White,
-            modifier = Modifier.size(34.dp)
+        Box(
+            modifier = Modifier.size(76.dp).background(color, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Rounded.Mic,
+                contentDescription = description,
+                tint = Color.White,
+                modifier = Modifier.size(34.dp)
+            )
+        }
+    }
+}
+
+private class ConversationLanguages(private val contexts: List<Context>) {
+    fun lines(@StringRes textRes: Int): List<String> = contexts.map { it.getString(textRes) }
+
+    fun description(@StringRes textRes: Int): String = lines(textRes).joinToString("\n")
+
+    fun microphoneDescription(tag: String): String {
+        val language = conversationLocale(tag)
+        return contexts.joinToString("\n") { context ->
+            val label = language.getDisplayLanguage(context.resources.configuration.locales[0])
+            context.getString(R.string.conversation_mic_cd, label)
+        }
+    }
+}
+
+@Composable
+private fun rememberConversationLanguages(first: String, second: String): ConversationLanguages {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    return remember(context, configuration, first, second) {
+        ConversationLanguages(
+            listOf(first, second).map { tag ->
+                context.createConfigurationContext(Configuration().apply { setLocale(conversationLocale(tag)) })
+            }
         )
+    }
+}
+
+@Composable
+private fun ConversationGuidance(
+    uiMode: BibiUiMode,
+    languages: ConversationLanguages,
+    @StringRes textRes: Int,
+    modifier: Modifier = Modifier,
+    secondary: Boolean = false,
+    textAlign: TextAlign = TextAlign.Start,
+    bold: Boolean = false
+) {
+    val lines = remember(languages, textRes) { languages.lines(textRes) }
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalAlignment = if (textAlign == TextAlign.Center) Alignment.CenterHorizontally else Alignment.Start
+    ) {
+        lines.forEach { line ->
+            ConversationText(uiMode, line, secondary = secondary, textAlign = textAlign, bold = bold)
+        }
     }
 }
 
@@ -610,21 +711,18 @@ private fun ConversationIcon(
     }
 }
 
-private fun languageDisplayName(tag: String): String {
-    val locale = when (tag) {
-        "zh-Hans" -> Locale.SIMPLIFIED_CHINESE
-        "zh-Hant" -> Locale.TRADITIONAL_CHINESE
-        else -> Locale.forLanguageTag(tag)
-    }
-    return locale.getDisplayName(Locale.getDefault()).replaceFirstChar { it.uppercase() }
+private fun conversationLocale(tag: String): Locale = when (tag) {
+    "zh-Hans" -> Locale.SIMPLIFIED_CHINESE
+    "zh-Hant" -> Locale.TRADITIONAL_CHINESE
+    else -> Locale.forLanguageTag(tag)
 }
+
+private fun languageDisplayName(tag: String): String = conversationLocale(tag)
+    .getDisplayName(Locale.getDefault())
+    .replaceFirstChar { it.uppercase() }
 
 private fun languagePillLabel(tag: String): String {
     // 繁体保留完整名称以区别简体；其余用短名避免 pill 截断。
     if (tag == "zh-Hant") return languageDisplayName(tag)
-    val locale = when (tag) {
-        "zh-Hans" -> Locale.SIMPLIFIED_CHINESE
-        else -> Locale.forLanguageTag(tag)
-    }
-    return locale.getDisplayLanguage(Locale.getDefault()).replaceFirstChar { it.uppercase() }
+    return conversationLocale(tag).getDisplayLanguage(Locale.getDefault()).replaceFirstChar { it.uppercase() }
 }

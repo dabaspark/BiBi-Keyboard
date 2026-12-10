@@ -14,4 +14,7 @@
     <string name="conversation_no_speech">未辨識到語音，請按住麥克風重試。</string>
     <string name="conversation_translation_failed">翻譯失敗，請檢查網路連線或已下載的語言包。</string>
     <string name="conversation_retry">重試翻譯</string>
+    <string name="conversation_settings">翻譯設定</string>
+    <string name="conversation_recognition_failed">語音辨識失敗，請檢查語音辨識設定後重試。</string>
+    <string name="conversation_transcribe_timeout">轉錄逾時，請按住麥克風重試。</string>
 </resources>
