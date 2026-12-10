@@ -2,6 +2,7 @@ package com.brycewg.asrkb.ui.settings.compose.screens
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.brycewg.asrkb.R
 import com.brycewg.asrkb.asr.CancelableAsrEngine
 import com.brycewg.asrkb.asr.StreamingAsrEngine
 import com.brycewg.asrkb.store.Prefs
@@ -176,7 +177,7 @@ class TranslateConversationViewModelTest {
             advanceTimeBy(500)
             runCurrent()
             assertEquals("Hello, how are you?", vm.uiState.value.messages.single().original)
-            assertFalse(vm.uiState.value.messages.single().refinementFailed)
+            assertNull(vm.uiState.value.notice)
 
             val second = requireNotNull(vm.startRecording(Side.B))
             vm.finishRecording(second)
@@ -187,7 +188,7 @@ class TranslateConversationViewModelTest {
             assertEquals(listOf("Hello 你 how are you" to "en", "你好" to "zh-Hans"), polished)
             assertEquals(listOf("Hello", "Hello, how are you?", "你好"), translated)
             assertEquals(Phase.Done, vm.uiState.value.messages.last().phase)
-            assertTrue(vm.uiState.value.messages.last().refinementFailed)
+            assertEquals(R.string.conversation_refine_fallback, vm.uiState.value.notice?.textRes)
         } finally {
             Dispatchers.resetMain()
         }
@@ -225,7 +226,8 @@ class TranslateConversationViewModelTest {
             runCurrent()
             assertEquals(listOf("Hello 你好"), polished)
             assertEquals(listOf("Hi, 1!"), translated)
-            assertEquals(Phase.RecognitionFailed, vm.uiState.value.messages.last().phase)
+            assertEquals(1, vm.uiState.value.messages.size)
+            assertEquals(R.string.conversation_language_mismatch, vm.uiState.value.notice?.textRes)
 
             val exact = requireNotNull(vm.startRecording(Side.A))
             vm.finishRecording(exact)
@@ -233,6 +235,93 @@ class TranslateConversationViewModelTest {
             runCurrent()
             assertEquals(listOf("Hello 你好", "Hi, 12!"), polished)
             assertEquals(listOf("Hi, 1!", "Hi, 12!"), translated)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun delaysLiveTextOrKeepsItHiddenUntilRelease() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val requests = mutableListOf<String>()
+            val fixture = Fixture { _, text, _, _ ->
+                requests.add(text)
+                text
+            }
+            val vm = fixture.viewModel
+            vm.setLiveTextDelay(3)
+            var id = requireNotNull(vm.startRecording(Side.A))
+            fixture.engines.last().listener.onPartial("First partial")
+            runCurrent()
+            advanceTimeBy(2_999)
+            assertFalse(vm.uiState.value.livePreviewReady)
+            assertTrue(vm.uiState.value.messages.last().original.isEmpty())
+            assertTrue(requests.isEmpty())
+
+            advanceTimeBy(1)
+            runCurrent()
+            assertTrue(vm.uiState.value.livePreviewReady)
+            assertEquals(listOf("First partial"), requests)
+            vm.finishRecording(id)
+            fixture.engines.last().listener.onFinal("First turn")
+            runCurrent()
+
+            vm.setShowLiveText(false)
+            id = requireNotNull(vm.startRecording(Side.A))
+            fixture.engines.last().listener.onPartial("Second turn")
+            runCurrent()
+            advanceTimeBy(10_000)
+            assertFalse(vm.uiState.value.livePreviewReady)
+            assertTrue(vm.uiState.value.messages.last().original.isEmpty())
+            assertEquals(listOf("First partial", "First turn"), requests)
+            vm.finishRecording(id)
+            fixture.engines.last().listener.onFinal("")
+            runCurrent()
+            assertEquals(listOf("First partial", "First turn", "Second turn"), requests)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun repeatsHighlightTheNoticeOrSavedTurnWithoutAddingHistory() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val requests = mutableListOf<String>()
+            val fixture = Fixture { _, text, _, _ ->
+                requests.add(text)
+                text
+            }
+            val vm = fixture.viewModel
+            fun finish(text: String): Long {
+                val id = requireNotNull(vm.startRecording(Side.A))
+                vm.finishRecording(id)
+                fixture.engines.last().listener.onFinal(text)
+                return id
+            }
+            finish("")
+            runCurrent()
+            val firstNotice = requireNotNull(vm.uiState.value.notice)
+            finish("")
+            runCurrent()
+            val secondNotice = requireNotNull(vm.uiState.value.notice)
+            assertTrue(vm.uiState.value.messages.isEmpty())
+            assertEquals(R.string.conversation_no_speech, secondNotice.textRes)
+            assertTrue(secondNotice.revision > firstNotice.revision)
+
+            finish("你好")
+            runCurrent()
+            assertTrue(vm.uiState.value.messages.isEmpty())
+            assertEquals(R.string.conversation_language_mismatch, vm.uiState.value.notice?.textRes)
+
+            val firstTurn = finish("Hello.")
+            runCurrent()
+            finish("Hello.")
+            runCurrent()
+            assertEquals(firstTurn, vm.uiState.value.messages.single().id)
+            assertEquals(firstTurn, vm.uiState.value.highlight?.turnId)
+            assertEquals(listOf("Hello."), requests)
         } finally {
             Dispatchers.resetMain()
         }
@@ -249,6 +338,8 @@ class TranslateConversationViewModelTest {
             translationVendor = TranslationVendor.Microsoft.id
             conversationRefineTranscript = true
             conversationRefineMinimumChars = 0
+            conversationShowLiveText = true
+            conversationLiveTextDelay = 0
         }
         val engines = mutableListOf<FakeEngine>()
         val sourceLanguages = mutableListOf<String>()

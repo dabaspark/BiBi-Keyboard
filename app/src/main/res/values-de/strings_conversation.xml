@@ -1,23 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="conversation_hold_instruction">Halte dein Mikrofon zum Sprechen gedrückt. Zum Beenden loslassen.</string>
-    <string name="conversation_language_mismatch">Die Sprache passte nicht zum Mikrofon. Prüfe die Sprache und versuche es erneut.</string>
+    <string name="conversation_hold_instruction">Zum Sprechen gedrückt halten. Zum Schluss loslassen.</string>
+    <string name="conversation_language_mismatch">Prüfe die Sprache über dem Mikrofon und versuche es erneut.</string>
     <string name="conversation_swap_languages">Sprachen tauschen</string>
     <string name="conversation_mic_cd">%1$s-Mikrofon</string>
     <string name="conversation_clear">Unterhaltung löschen</string>
-    <string name="conversation_permission">Erlaube den Mikrofonzugriff, um eine Unterhaltung aufzunehmen.</string>
-    <string name="conversation_listening">Hört zu… Zum Beenden loslassen.</string>
+    <string name="conversation_permission">Erlaube den Mikrofonzugriff, um zu sprechen.</string>
+    <string name="conversation_listening">Hört zu. Zum Beenden loslassen.</string>
     <string name="conversation_finishing">Transkription wird abgeschlossen…</string>
     <string name="conversation_translating">Übersetzung läuft…</string>
-    <string name="conversation_asr_unavailable">Richte die Spracherkennung in den BiBi-Einstellungen ein.</string>
-    <string name="conversation_recording_failed">Die Aufnahme ist fehlgeschlagen. Halte ein Mikrofon gedrückt, um es erneut zu versuchen.</string>
-    <string name="conversation_recognition_failed">Die Spracherkennung ist fehlgeschlagen. Prüfe die Einstellungen und versuche es erneut.</string>
-    <string name="conversation_transcribe_timeout">Die Transkription hat zu lange gedauert. Halte ein Mikrofon gedrückt, um es erneut zu versuchen.</string>
-    <string name="conversation_no_speech">Es wurde keine Sprache erkannt. Halte ein Mikrofon gedrückt, um es erneut zu versuchen.</string>
-    <string name="conversation_translation_failed">Die Übersetzung ist fehlgeschlagen. Prüfe die Verbindung oder die heruntergeladenen Sprachpakete.</string>
+    <string name="conversation_asr_unavailable">Richte die Spracherkennung in BiBi ein.</string>
+    <string name="conversation_recording_failed">Aufnahme fehlgeschlagen. Versuch es erneut.</string>
+    <string name="conversation_recognition_failed">Die Spracherkennung ist fehlgeschlagen. Prüfe die Einstellungen.</string>
+    <string name="conversation_transcribe_timeout">Die Transkription hat zu lange gedauert. Versuch es erneut.</string>
+    <string name="conversation_no_speech">Keine Sprache erkannt. Versuch es erneut.</string>
+    <string name="conversation_translation_failed">Übersetzung fehlgeschlagen. Prüfe die Verbindung oder die Sprachpakete.</string>
     <string name="conversation_retry">Übersetzung erneut versuchen</string>
     <string name="conversation_options">Unterhaltungseinstellungen</string>
     <string name="conversation_refine">Transkript mit KI verbessern</string>
     <string name="conversation_refining">Transkript wird verbessert…</string>
-    <string name="conversation_refine_fallback">KI-Verbesserung nicht verfügbar. Das ursprüngliche Transkript wird verwendet.</string>
+    <string name="conversation_refine_fallback">Das ursprüngliche Transkript wird verwendet.</string>
+    <string name="conversation_audio_level">Mikrofonpegel</string>
 </resources>

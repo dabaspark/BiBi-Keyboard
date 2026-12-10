@@ -756,6 +756,14 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_CONVERSATION_REFINE_MINIMUM_CHARS, 0).coerceAtLeast(0)
         set(value) = sp.edit { putInt(KEY_CONVERSATION_REFINE_MINIMUM_CHARS, value.coerceAtLeast(0)) }
 
+    var conversationShowLiveText: Boolean
+        get() = sp.getBoolean(KEY_CONVERSATION_SHOW_LIVE_TEXT, true)
+        set(value) = sp.edit { putBoolean(KEY_CONVERSATION_SHOW_LIVE_TEXT, value) }
+
+    var conversationLiveTextDelay: Int
+        get() = sp.getInt(KEY_CONVERSATION_LIVE_TEXT_DELAY, 0).coerceAtLeast(0)
+        set(value) = sp.edit { putInt(KEY_CONVERSATION_LIVE_TEXT_DELAY, value.coerceAtLeast(0)) }
+
     var postProcessEnabled: Boolean
         get() = sp.getBoolean(KEY_POSTPROC_ENABLED, false)
         set(value) = sp.edit { putBoolean(KEY_POSTPROC_ENABLED, value) }

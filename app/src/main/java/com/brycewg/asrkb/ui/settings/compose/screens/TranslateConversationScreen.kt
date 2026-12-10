@@ -14,11 +14,14 @@ import android.content.res.Configuration
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -62,7 +65,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -70,14 +72,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -99,10 +106,13 @@ import com.brycewg.asrkb.store.Prefs
 import com.brycewg.asrkb.ui.settings.compose.components.SettingsDetailScaffold
 import com.brycewg.asrkb.ui.settings.compose.core.BibiUiMode
 import com.brycewg.asrkb.ui.settings.compose.core.LocalSettingsHapticTap
+import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Highlight
+import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Notice
 import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Phase
 import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Side
 import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Utterance
 import java.util.Locale
+import kotlin.math.abs
 import top.yukonga.miuix.kmp.basic.DropdownDefaults
 import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
@@ -140,15 +150,14 @@ internal fun TranslateConversationScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val languages = rememberConversationLanguages(state.langA, state.langB)
     val haptic = LocalSettingsHapticTap.current
-    var permissionDenied by remember { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        permissionDenied = !granted
+        viewModel.setMicrophonePermissionDenied(!granted)
     }
     val canRecord = {
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
         if (granted) {
-            permissionDenied = false
+            viewModel.setMicrophonePermissionDenied(false)
         } else {
             permission.launch(Manifest.permission.RECORD_AUDIO)
         }
@@ -164,7 +173,7 @@ internal fun TranslateConversationScreen(
         titleRes = R.string.title_translate_conversation,
         onBack = onBack,
         actions = {
-            if (state.messages.isNotEmpty()) {
+            if (state.messages.isNotEmpty() || state.notice != null) {
                 ConversationAction(
                     uiMode,
                     Icons.Rounded.DeleteOutline,
@@ -196,16 +205,21 @@ internal fun TranslateConversationScreen(
         }
     ) { innerPadding, _ ->
         Column(Modifier.fillMaxSize().padding(innerPadding)) {
-            if (permissionDenied) {
-                ConversationGuidance(
-                    uiMode,
-                    languages,
-                    R.string.conversation_permission,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                )
+            state.notice?.let { ConversationNotice(uiMode, languages, it) }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                val visibleMessages = state.messages.filter { it.original.isNotBlank() }
+                if (visibleMessages.isNotEmpty()) {
+                    ConversationTranscript(uiMode, languages, visibleMessages, state.highlight, viewModel::retryTranslation)
+                }
             }
-            if (state.messages.isNotEmpty()) {
-                ConversationTranscript(uiMode, languages, state.messages, viewModel::retryTranslation)
+            val activeSide = state.activeSide
+            if (activeSide != null && !state.livePreviewReady) {
+                ConversationAudioLevel(
+                    amplitude = state.amplitude,
+                    tint = if (activeSide == Side.A) ConversationBlue else ConversationGreen,
+                    description = languages.description(R.string.conversation_audio_level),
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp)
+                )
             }
         }
     }
@@ -229,6 +243,7 @@ private fun ConversationTranscript(
     uiMode: BibiUiMode,
     languages: ConversationLanguages,
     messages: List<Utterance>,
+    highlight: Highlight?,
     onRetry: (Long) -> Unit
 ) {
     val listState = rememberLazyListState()
@@ -247,6 +262,12 @@ private fun ConversationTranscript(
             }
         }
     }
+    LaunchedEffect(highlight) {
+        val index = messages.indexOfFirst { it.id == highlight?.turnId }
+        if (index >= 0 && listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
+            listState.animateScrollToItem(index)
+        }
+    }
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -254,7 +275,13 @@ private fun ConversationTranscript(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(messages, key = { it.id }) { message ->
-            ConversationCard(uiMode, languages, message, onRetry)
+            ConversationCard(
+                uiMode,
+                languages,
+                message,
+                highlight?.takeIf { it.turnId == message.id }?.revision,
+                onRetry
+            )
         }
     }
 }
@@ -264,22 +291,22 @@ private fun ConversationCard(
     uiMode: BibiUiMode,
     languages: ConversationLanguages,
     message: Utterance,
+    highlightRevision: Long?,
     onRetry: (Long) -> Unit
 ) {
     val tint = if (message.side == Side.A) ConversationBlue else ConversationGreen
+    val emphasis = conversationEmphasis(highlightRevision)
     val status = when (message.phase) {
         Phase.Finishing -> R.string.conversation_finishing
         Phase.Refining -> R.string.conversation_refining
         Phase.Translating -> R.string.conversation_translating
-        Phase.RecognitionFailed -> message.errorRes
         Phase.TranslationFailed -> R.string.conversation_translation_failed
         Phase.Listening, Phase.Done -> null
     }
-    if (message.original.isBlank() && message.translation.isBlank() && status == null) return
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(tint.copy(alpha = 0.16f), RoundedCornerShape(18.dp))
+            .background(tint.copy(alpha = 0.16f + emphasis), RoundedCornerShape(18.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -289,10 +316,6 @@ private fun ConversationCard(
             ConversationText(uiMode, message.translation, bold = true)
         }
         if (status != null) ConversationGuidance(uiMode, languages, status, secondary = true)
-        if (message.refinementFailed) {
-            ConversationGuidance(uiMode, languages, R.string.conversation_refine_fallback, secondary = true)
-        }
-        if (!message.error.isNullOrBlank()) ConversationText(uiMode, message.error, secondary = true)
         if (message.phase == Phase.TranslationFailed) {
             ConversationGuidance(
                 uiMode,
@@ -303,6 +326,59 @@ private fun ConversationCard(
                     .clickable(role = Role.Button) { onRetry(message.id) }
                     .padding(vertical = 8.dp),
                 bold = true
+            )
+        }
+    }
+}
+
+@Composable
+private fun ConversationNotice(uiMode: BibiUiMode, languages: ConversationLanguages, notice: Notice) {
+    val emphasis = conversationEmphasis(notice.revision)
+    val tint = conversationSecondaryColor(uiMode)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .background(tint.copy(alpha = 0.12f + emphasis), RoundedCornerShape(16.dp))
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        ConversationGuidance(uiMode, languages, notice.textRes)
+        if (!notice.detail.isNullOrBlank()) ConversationText(uiMode, notice.detail, secondary = true)
+    }
+}
+
+@Composable
+private fun conversationEmphasis(revision: Long?): Float {
+    val emphasis = remember { Animatable(0f) }
+    LaunchedEffect(revision) {
+        emphasis.snapTo(if (revision == null) 0f else 0.25f)
+        if (revision != null) emphasis.animateTo(0f, tween(750))
+    }
+    return emphasis.value
+}
+
+@Composable
+private fun ConversationAudioLevel(amplitude: Float, tint: Color, description: String, modifier: Modifier = Modifier) {
+    val level by animateFloatAsState(amplitude, animationSpec = tween(100), label = "Microphone level")
+    Canvas(
+        modifier = modifier
+            .size(width = 144.dp, height = 48.dp)
+            .semantics { contentDescription = description }
+    ) {
+        val barCount = 11
+        val center = (barCount - 1) / 2f
+        for (index in 0 until barCount) {
+            val spread = 1f - abs(index - center) / (center + 2f)
+            val height = size.height * (0.10f + 0.78f * level * spread)
+            val x = size.width * (index + 0.5f) / barCount
+            drawLine(
+                color = tint.copy(alpha = 0.55f + spread * 0.40f),
+                start = Offset(x, (size.height - height) / 2f),
+                end = Offset(x, (size.height + height) / 2f),
+                strokeWidth = 5.dp.toPx(),
+                cap = StrokeCap.Round
             )
         }
     }

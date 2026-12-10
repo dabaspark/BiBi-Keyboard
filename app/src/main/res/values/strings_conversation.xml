@@ -1,26 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_translate_conversation">Translate Conversation</string>
-    <string name="conversation_hold_instruction">Hold your microphone to speak. Release to finish.</string>
-    <string name="conversation_language_mismatch">The speech did not match the microphone’s language. Check the language and try again.</string>
+    <string name="conversation_hold_instruction">Hold to talk. Release when you’re done.</string>
+    <string name="conversation_language_mismatch">Check the language above the mic and try again.</string>
     <string name="conversation_refine_minimum">Minimum text length</string>
     <string name="conversation_refine_minimum_helper">Counts letters and digits. Enter 0 to refine every transcript.</string>
     <string name="conversation_swap_languages">Swap languages</string>
     <string name="conversation_mic_cd">%1$s microphone</string>
     <string name="conversation_clear">Clear conversation</string>
-    <string name="conversation_permission">Allow microphone access to record a conversation.</string>
-    <string name="conversation_listening">Listening… Release to finish.</string>
+    <string name="conversation_permission">Allow microphone access to speak.</string>
+    <string name="conversation_listening">Listening. Release to finish.</string>
     <string name="conversation_finishing">Finishing transcription…</string>
     <string name="conversation_translating">Translating…</string>
-    <string name="conversation_asr_unavailable">Configure a speech recognition engine in BiBi settings.</string>
-    <string name="conversation_recording_failed">Could not record audio. Hold a microphone to try again.</string>
-    <string name="conversation_no_speech">No speech was recognized. Hold a microphone to try again.</string>
-    <string name="conversation_translation_failed">Could not translate. Check your connection or downloaded language packs.</string>
+    <string name="conversation_asr_unavailable">Set up speech recognition in BiBi settings.</string>
+    <string name="conversation_recording_failed">Couldn’t record. Try again.</string>
+    <string name="conversation_no_speech">No speech detected. Try again.</string>
+    <string name="conversation_translation_failed">Couldn’t translate. Check your connection or downloaded languages.</string>
     <string name="conversation_retry">Retry translation</string>
-    <string name="conversation_recognition_failed">Speech recognition failed. Check the speech recognition settings and try again.</string>
-    <string name="conversation_transcribe_timeout">Transcription timed out. Hold a microphone to try again.</string>
+    <string name="conversation_recognition_failed">Speech recognition failed. Check the speech settings.</string>
+    <string name="conversation_transcribe_timeout">Transcription timed out. Try again.</string>
     <string name="conversation_options">Conversation settings</string>
     <string name="conversation_refine">Refine transcript with AI</string>
     <string name="conversation_refining">Refining transcript…</string>
-    <string name="conversation_refine_fallback">AI refinement was unavailable. Using the original transcript.</string>
+    <string name="conversation_refine_fallback">Using the original transcript.</string>
+    <string name="conversation_audio_level">Microphone level</string>
+    <string name="conversation_live_text">Show live text</string>
+    <string name="conversation_live_text_helper">Show audio levels while live text is hidden.</string>
+    <string name="conversation_live_text_delay">Live text delay (seconds)</string>
+    <string name="conversation_live_text_delay_helper">Enter 0 to show text right away.</string>
 </resources>

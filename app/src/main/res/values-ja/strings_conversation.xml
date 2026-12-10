@@ -1,25 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="conversation_hold_instruction">マイクを長押しして話し、指を離して終了します。</string>
-    <string name="conversation_language_mismatch">話した言語がマイクの設定と一致しませんでした。言語を確認してやり直してください。</string>
+    <string name="conversation_hold_instruction">長押しして話し、話し終えたら離してください。</string>
+    <string name="conversation_language_mismatch">マイクの上にある言語を確認して、もう一度お話しください。</string>
     <string name="conversation_refine_minimum">テキストの最小文字数</string>
     <string name="conversation_refine_minimum_helper">文字と数字を数えます。0 を入力すると、すべての文字起こしを修正します。</string>
     <string name="conversation_swap_languages">言語を入れ替える</string>
     <string name="conversation_mic_cd">%1$sのマイク</string>
     <string name="conversation_clear">会話を消去</string>
-    <string name="conversation_permission">会話を録音するには、マイクへのアクセスを許可してください。</string>
-    <string name="conversation_listening">聞き取り中…指を離して終了。</string>
+    <string name="conversation_permission">話すにはマイクの使用を許可してください。</string>
+    <string name="conversation_listening">聞き取り中。話し終えたら離してください。</string>
     <string name="conversation_finishing">文字起こしを完了しています…</string>
     <string name="conversation_translating">翻訳中…</string>
-    <string name="conversation_asr_unavailable">BiBiの設定で音声認識エンジンを設定してください。</string>
-    <string name="conversation_recording_failed">録音できませんでした。マイクを長押ししてやり直してください。</string>
-    <string name="conversation_recognition_failed">音声を認識できませんでした。音声認識設定を確認し、やり直してください。</string>
-    <string name="conversation_transcribe_timeout">文字起こしがタイムアウトしました。マイクを長押ししてやり直してください。</string>
-    <string name="conversation_no_speech">音声が検出されませんでした。マイクを長押ししてやり直してください。</string>
-    <string name="conversation_translation_failed">翻訳できませんでした。接続またはダウンロード済みの言語パックを確認してください。</string>
+    <string name="conversation_asr_unavailable">BiBiの設定で音声認識を設定してください。</string>
+    <string name="conversation_recording_failed">録音できませんでした。もう一度お試しください。</string>
+    <string name="conversation_recognition_failed">音声認識に失敗しました。設定を確認してください。</string>
+    <string name="conversation_transcribe_timeout">文字起こしに時間がかかりすぎました。もう一度お試しください。</string>
+    <string name="conversation_no_speech">音声が聞き取れませんでした。もう一度お話しください。</string>
+    <string name="conversation_translation_failed">翻訳できませんでした。接続や言語パックを確認してください。</string>
     <string name="conversation_retry">翻訳をやり直す</string>
     <string name="conversation_options">会話設定</string>
     <string name="conversation_refine">AIで文字起こしを整える</string>
     <string name="conversation_refining">文字起こしを整えています…</string>
-    <string name="conversation_refine_fallback">AIによる修正を利用できないため、元の文字起こしを使います。</string>
+    <string name="conversation_refine_fallback">元の文字起こしを使います。</string>
+    <string name="conversation_audio_level">マイクの音量</string>
+    <string name="conversation_live_text">話している間にテキストを表示</string>
+    <string name="conversation_live_text_helper">テキストを表示しない間は、マイクの音量が表示されます。</string>
+    <string name="conversation_live_text_delay">表示までの時間（秒）</string>
+    <string name="conversation_live_text_delay_helper">すぐに表示するには 0 を入力してください。</string>
 </resources>

@@ -2,6 +2,8 @@
 
 package com.brycewg.asrkb.ui.settings.compose.screens
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -28,7 +30,6 @@ import com.brycewg.asrkb.ui.settings.compose.core.BibiUiMode
 internal fun TranslateConversationSettingsScreen(uiMode: BibiUiMode, onBack: () -> Unit) {
     val viewModel = rememberTranslateConversationViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var threshold by rememberSaveable { mutableStateOf(state.refineMinimumChars.toString()) }
 
     SettingsDetailScaffold(uiMode, R.string.conversation_options, onBack) { padding, scrollModifier ->
         Column(
@@ -38,8 +39,28 @@ internal fun TranslateConversationSettingsScreen(uiMode: BibiUiMode, onBack: () 
                 .imePadding()
                 .then(scrollModifier)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            SettingsSectionContainer(uiMode = uiMode, titleRes = null) {
+                AiSwitchPreference(
+                    id = "conversation_show_live_text",
+                    titleRes = R.string.conversation_live_text,
+                    checked = state.showLiveText,
+                    summaryRes = R.string.conversation_live_text_helper,
+                    index = 0,
+                    count = 2,
+                    onCheckedChange = viewModel::setShowLiveText
+                )
+                ConversationNumberSetting(
+                    uiMode,
+                    state.liveTextDelaySeconds,
+                    R.string.conversation_live_text_delay,
+                    R.string.conversation_live_text_delay_helper,
+                    enabled = state.showLiveText,
+                    onValueChange = viewModel::setLiveTextDelay
+                )
+            }
             SettingsSectionContainer(uiMode = uiMode, titleRes = null) {
                 AiSwitchPreference(
                     id = "conversation_refine_transcript",
@@ -49,26 +70,46 @@ internal fun TranslateConversationSettingsScreen(uiMode: BibiUiMode, onBack: () 
                     count = 2,
                     onCheckedChange = viewModel::setTranscriptRefinement
                 )
-                SettingsTextField(
+                ConversationNumberSetting(
                     uiMode = uiMode,
-                    value = threshold,
-                    onValueChange = { input ->
-                        if (input.all { it.digitToIntOrNull() != null }) {
-                            val digits = input.map(Char::digitToInt).joinToString("")
-                            digits.ifEmpty { "0" }.toIntOrNull()?.let { count ->
-                                threshold = digits
-                                viewModel.setRefinementMinimumChars(count)
-                            }
-                        }
-                    },
-                    label = stringResource(R.string.conversation_refine_minimum),
-                    helper = stringResource(R.string.conversation_refine_minimum_helper),
+                    initialValue = state.refineMinimumChars,
+                    labelRes = R.string.conversation_refine_minimum,
+                    helperRes = R.string.conversation_refine_minimum_helper,
                     enabled = state.refineTranscript,
-                    keyboardType = KeyboardType.Number,
-                    index = 1,
-                    count = 2
+                    onValueChange = viewModel::setRefinementMinimumChars
                 )
             }
         }
     }
+}
+
+@Composable
+private fun ConversationNumberSetting(
+    uiMode: BibiUiMode,
+    initialValue: Int,
+    @StringRes labelRes: Int,
+    @StringRes helperRes: Int,
+    enabled: Boolean,
+    onValueChange: (Int) -> Unit
+) {
+    var text by rememberSaveable { mutableStateOf(initialValue.toString()) }
+    SettingsTextField(
+        uiMode = uiMode,
+        value = text,
+        onValueChange = { input ->
+            if (input.all { it.digitToIntOrNull() != null }) {
+                val digits = input.map(Char::digitToInt).joinToString("")
+                digits.ifEmpty { "0" }.toIntOrNull()?.let { value ->
+                    text = digits
+                    onValueChange(value)
+                }
+            }
+        },
+        label = stringResource(labelRes),
+        helper = stringResource(helperRes),
+        enabled = enabled,
+        keyboardType = KeyboardType.Number,
+        index = 1,
+        count = 2
+    )
 }

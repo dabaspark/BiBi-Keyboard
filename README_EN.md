@@ -55,7 +55,7 @@ This fork adds a **Translate Conversation** page under the **Smart** tab on the 
 
 The page uses BiBi’s configured speech recognition engine. Streaming engines can update the transcript while you speak. Online translation services can translate those partial results, and Foxlet translates the final transcript using installed language packs. Conversation cards stay in memory and can be cleared from the page.
 
-The conversation gear opens **Conversation settings**, where you can turn AI refinement on or off and set a minimum text length. The conversation uses the providers already configured in BiBi’s app settings. See the [main README](README.md#install-and-use) for language selection, refinement, and setup.
+The conversation gear opens **Conversation settings**, where you can hide or delay live text and turn AI refinement on or off. When live text is hidden, an audio level meter shows microphone activity. The conversation uses the providers already configured in BiBi’s app settings. See the [main README](README.md#install-and-use) for setup and live text options.
 
 The **Service** selection applies to conversations and regular dictation. The **Enable translation** switch controls automatic translation for regular dictation. The conversation page translates using its own language pair regardless of that switch.
 

@@ -63,7 +63,7 @@ internal class TranslateConversationViewModel(
 ) : ViewModel() {
     enum class Side { A, B }
 
-    enum class Phase { Listening, Finishing, Refining, Translating, Done, RecognitionFailed, TranslationFailed }
+    enum class Phase { Listening, Finishing, Refining, Translating, Done, TranslationFailed }
 
     data class Utterance(
         val id: Long,
@@ -73,21 +73,27 @@ internal class TranslateConversationViewModel(
         val vendor: TranslationVendor,
         val original: String = "",
         val translation: String = "",
-        val phase: Phase = Phase.Listening,
-        val refinementFailed: Boolean = false,
-        @param:StringRes val errorRes: Int? = null,
-        val error: String? = null
+        val phase: Phase = Phase.Listening
     )
+
+    data class Notice(val turnId: Long, @param:StringRes val textRes: Int, val detail: String?, val revision: Long)
+
+    data class Highlight(val turnId: Long, val revision: Long)
 
     data class UiState(
         val langA: String,
         val langB: String,
         val refineTranscript: Boolean,
         val refineMinimumChars: Int,
+        val showLiveText: Boolean,
+        val liveTextDelaySeconds: Int,
         val pickerSide: Side? = null,
         val messages: List<Utterance> = emptyList(),
         val activeSide: Side? = null,
-        val amplitude: Float = 0f
+        val amplitude: Float = 0f,
+        val livePreviewReady: Boolean = false,
+        val notice: Notice? = null,
+        val highlight: Highlight? = null
     )
 
     private val _uiState = MutableStateFlow(
@@ -95,17 +101,23 @@ internal class TranslateConversationViewModel(
             langA = prefs.conversationSourceLanguage,
             langB = prefs.conversationTargetLanguage,
             refineTranscript = prefs.conversationRefineTranscript,
-            refineMinimumChars = prefs.conversationRefineMinimumChars
+            refineMinimumChars = prefs.conversationRefineMinimumChars,
+            showLiveText = prefs.conversationShowLiveText,
+            liveTextDelaySeconds = prefs.conversationLiveTextDelay
         )
     )
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     private var nextId = 0L
+    private var feedbackRevision = 0L
     private var recording: Recording? = null
     private val finalTranslations = mutableMapOf<Long, Job>()
 
     private class Recording(val id: Long, val engine: StreamingAsrEngine) {
         var finishing = false
+        var latestTranscript = ""
+        var previewReady = false
+        var previewDelay: Job? = null
         var partialTranslation: Job? = null
         var timeout: Job? = null
     }
@@ -145,6 +157,26 @@ internal class TranslateConversationViewModel(
         _uiState.update { it.copy(refineMinimumChars = prefs.conversationRefineMinimumChars) }
     }
 
+    fun setShowLiveText(enabled: Boolean) {
+        prefs.conversationShowLiveText = enabled
+        _uiState.update { it.copy(showLiveText = enabled) }
+    }
+
+    fun setLiveTextDelay(seconds: Int) {
+        prefs.conversationLiveTextDelay = seconds
+        _uiState.update { it.copy(liveTextDelaySeconds = prefs.conversationLiveTextDelay) }
+    }
+
+    fun setMicrophonePermissionDenied(denied: Boolean) {
+        if (denied) {
+            showNotice(nextId, R.string.conversation_permission)
+        } else {
+            _uiState.update {
+                if (it.notice?.textRes == R.string.conversation_permission) it.copy(notice = null) else it
+            }
+        }
+    }
+
     fun startRecording(side: Side): Long? {
         if (recording != null) return null
         val state = _uiState.value
@@ -156,7 +188,10 @@ internal class TranslateConversationViewModel(
             target = if (side == Side.A) state.langB else state.langA,
             vendor = TranslationVendor.fromId(prefs.translationVendor)
         )
-        _uiState.update { it.copy(messages = it.messages + message, activeSide = side, amplitude = 0f) }
+        val immediatePreview = state.showLiveText && state.liveTextDelaySeconds == 0
+        _uiState.update {
+            it.copy(messages = it.messages + message, activeSide = side, amplitude = 0f, livePreviewReady = immediatePreview)
+        }
         try {
             val engine = createEngine(viewModelScope, listener(id), message.source)
             if (engine == null) {
@@ -164,8 +199,17 @@ internal class TranslateConversationViewModel(
                 return null
             }
             val session = Recording(id, engine)
+            session.previewReady = immediatePreview
             recording = session
             engine.start()
+            if (recording === session && !session.finishing && state.showLiveText && !immediatePreview) {
+                session.previewDelay = viewModelScope.launch {
+                    delay(state.liveTextDelaySeconds * 1_000L)
+                    session.previewReady = true
+                    _uiState.update { it.copy(livePreviewReady = true) }
+                    if (session.latestTranscript.isNotBlank()) publishPartial(session)
+                }
+            }
             return id.takeIf { recording === session }
         } catch (e: Exception) {
             Log.w(TAG, "Could not start conversation recording", e)
@@ -197,11 +241,12 @@ internal class TranslateConversationViewModel(
     private fun awaitRecognition(session: Recording) {
         if (session.finishing) return
         session.finishing = true
+        session.previewDelay?.cancel()
         updateMessage(session.id) { it.copy(phase = Phase.Finishing) }
         _uiState.update { it.copy(activeSide = null, amplitude = 0f) }
         session.timeout = viewModelScope.launch {
             delay(RECOGNITION_TIMEOUT_MS)
-            val lastPartial = message(session.id)?.original.orEmpty()
+            val lastPartial = session.latestTranscript
             if (lastPartial.isBlank()) {
                 failRecognition(session.id, R.string.conversation_transcribe_timeout)
             } else {
@@ -216,10 +261,8 @@ internal class TranslateConversationViewModel(
                 val session = recording?.takeIf { it.id == id } ?: return@launch
                 val source = message(id)?.source ?: return@launch
                 if (text.isBlank() || !matchesConversationScript(text, source)) return@launch
-                updateMessage(id) { it.copy(original = text) }
-                if (message(id)?.vendor?.offline == false && session.partialTranslation == null) {
-                    session.partialTranslation = viewModelScope.launch { translatePartials(id) }
-                }
+                session.latestTranscript = text
+                if (session.previewReady) publishPartial(session)
             }
         }
 
@@ -250,6 +293,13 @@ internal class TranslateConversationViewModel(
         }
     }
 
+    private fun publishPartial(session: Recording) {
+        updateMessage(session.id) { it.copy(original = session.latestTranscript) }
+        if (message(session.id)?.vendor?.offline == false && session.partialTranslation == null) {
+            session.partialTranslation = viewModelScope.launch { translatePartials(session.id) }
+        }
+    }
+
     private suspend fun translatePartials(id: Long) {
         var requested = ""
         while (recording?.id == id) {
@@ -272,7 +322,7 @@ internal class TranslateConversationViewModel(
 
     private fun completeRecognition(id: Long, text: String) {
         val current = message(id) ?: return
-        val original = text.ifBlank { current.original }
+        val original = text.ifBlank { recording?.latestTranscript.orEmpty() }
         if (original.isBlank()) {
             failRecognition(id, R.string.conversation_no_speech)
             return
@@ -292,19 +342,27 @@ internal class TranslateConversationViewModel(
     }
 
     private fun showLanguageMismatch(id: Long) {
-        updateMessage(id) {
-            it.copy(
-                original = "",
-                translation = "",
-                phase = Phase.RecognitionFailed,
-                errorRes = R.string.conversation_language_mismatch
-            )
-        }
+        showNotice(id, R.string.conversation_language_mismatch, removeTurn = true)
     }
 
     private fun failRecognition(id: Long, @StringRes errorRes: Int, error: String? = null) {
         releaseRecording()
-        updateMessage(id) { it.copy(phase = Phase.RecognitionFailed, errorRes = errorRes, error = error) }
+        showNotice(id, errorRes, detail = error, removeTurn = true)
+    }
+
+    private fun showNotice(
+        turnId: Long,
+        @StringRes textRes: Int,
+        detail: String? = null,
+        removeTurn: Boolean = false
+    ) {
+        val revision = ++feedbackRevision
+        _uiState.update { state ->
+            state.copy(
+                messages = if (removeTurn) state.messages.filterNot { it.id == turnId } else state.messages,
+                notice = state.notice?.takeIf { it.turnId > turnId } ?: Notice(turnId, textRes, detail, revision)
+            )
+        }
     }
 
     fun retryTranslation(id: Long) {
@@ -317,7 +375,7 @@ internal class TranslateConversationViewModel(
         val current = message(id) ?: return
         val sourceText = rawTranscript ?: current.original
         val nextPhase = if (refineTranscript) Phase.Refining else Phase.Translating
-        updateMessage(id) { it.copy(phase = nextPhase, errorRes = null, error = null) }
+        updateMessage(id) { it.copy(phase = nextPhase) }
         val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
             try {
                 val original = if (refineTranscript) {
@@ -337,24 +395,22 @@ internal class TranslateConversationViewModel(
                         showLanguageMismatch(id)
                         return@launch
                     }
-                    updateMessage(id) {
-                        it.copy(original = finishedText, phase = Phase.Translating, refinementFailed = refined == null)
-                    }
+                    if (refined == null) showNotice(id, R.string.conversation_refine_fallback)
+                    updateMessage(id) { it.copy(original = finishedText, phase = Phase.Translating) }
                     finishedText
                 } else {
                     sourceText
                 }
+                if (highlightPreviousTurn(id, original)) return@launch
                 val result = translate(current.vendor, original, current.source, current.target)
                 ensureActive()
                 check(result.isNotBlank())
-                updateMessage(id) { it.copy(translation = result, phase = Phase.Done) }
+                finishTurn(id, original, result, Phase.Done)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Final conversation translation failed", e)
-                updateMessage(id) {
-                    it.copy(translation = "", phase = Phase.TranslationFailed)
-                }
+                message(id)?.let { finishTurn(id, it.original, "", Phase.TranslationFailed) }
             } finally {
                 finalTranslations.remove(id)
             }
@@ -362,6 +418,45 @@ internal class TranslateConversationViewModel(
         finalTranslations[id] = job
         job.start()
     }
+
+    private fun highlightPreviousTurn(id: Long, transcript: String): Boolean {
+        val state = _uiState.value
+        val index = state.messages.indexOfFirst { it.id == id }
+        val previous = state.messages.getOrNull(index - 1) ?: return false
+        val current = state.messages[index]
+        if (!previous.matchesCompletedTurn(current, transcript)) return false
+        val highlight = Highlight(previous.id, ++feedbackRevision)
+        _uiState.update { it.copy(messages = it.messages.filterNot { turn -> turn.id == id }, highlight = highlight) }
+        return true
+    }
+
+    private fun finishTurn(id: Long, transcript: String, translation: String, phase: Phase) {
+        if (highlightPreviousTurn(id, transcript)) return
+        val state = _uiState.value
+        val index = state.messages.indexOfFirst { it.id == id }
+        val current = state.messages.getOrNull(index) ?: return
+        val next = state.messages.getOrNull(index + 1)
+        val duplicate = next?.takeIf { it.matchesCompletedTurn(current, transcript) }
+        val completedDuplicate = duplicate?.takeIf { it.phase == Phase.Done && phase == Phase.TranslationFailed }
+        val finalPhase = completedDuplicate?.phase ?: phase
+        val finalTranslation = completedDuplicate?.translation ?: translation
+        val highlight = if (duplicate != null) Highlight(id, ++feedbackRevision) else state.highlight
+        _uiState.update {
+            it.copy(
+                messages = it.messages.filterNot { turn -> turn.id == duplicate?.id }.map { turn ->
+                    if (turn.id == id) turn.copy(translation = finalTranslation, phase = finalPhase) else turn
+                },
+                notice = it.notice?.takeIf { notice -> notice.turnId >= id || finalPhase != Phase.Done },
+                highlight = highlight
+            )
+        }
+    }
+
+    private fun Utterance.matchesCompletedTurn(other: Utterance, transcript: String): Boolean = (phase == Phase.Done || phase == Phase.TranslationFailed) &&
+        side == other.side &&
+        source == other.source &&
+        target == other.target &&
+        original.trim() == transcript.trim()
 
     fun cancelRecording() {
         val id = recording?.id ?: return
@@ -373,15 +468,16 @@ internal class TranslateConversationViewModel(
         releaseRecording()
         finalTranslations.values.toList().forEach(Job::cancel)
         finalTranslations.clear()
-        _uiState.update { it.copy(messages = emptyList()) }
+        _uiState.update { it.copy(messages = emptyList(), notice = null, highlight = null) }
     }
 
     private fun releaseRecording() {
         val session = recording
         recording = null
-        _uiState.update { it.copy(activeSide = null, amplitude = 0f) }
+        _uiState.update { it.copy(activeSide = null, amplitude = 0f, livePreviewReady = false) }
         if (session == null) return
         session.timeout?.cancel()
+        session.previewDelay?.cancel()
         session.partialTranslation?.cancel()
         try {
             val engine = session.engine

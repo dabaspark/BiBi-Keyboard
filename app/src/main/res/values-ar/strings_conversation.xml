@@ -1,25 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="conversation_hold_instruction">اضغط مع الاستمرار على الميكروفون للتحدث. ارفع إصبعك للإنهاء.</string>
-    <string name="conversation_language_mismatch">الكلام لا يطابق لغة الميكروفون. تحقق من اللغة وحاول مجددًا.</string>
+    <string name="conversation_hold_instruction">اضغط مطوّلًا لتتحدث، وارفع إصبعك عند الانتهاء.</string>
+    <string name="conversation_language_mismatch">تأكّد من اللغة فوق الميكروفون وحاول مرة أخرى.</string>
     <string name="conversation_refine_minimum">الحد الأدنى لطول النص</string>
     <string name="conversation_refine_minimum_helper">يُحسب عدد الأحرف والأرقام. أدخل 0 لتنقيح كل نص.</string>
     <string name="conversation_swap_languages">تبديل اللغتين</string>
     <string name="conversation_mic_cd">ميكروفون %1$s</string>
     <string name="conversation_clear">مسح المحادثة</string>
-    <string name="conversation_permission">اسمح بالوصول إلى الميكروفون لتسجيل المحادثة.</string>
-    <string name="conversation_listening">جارٍ الاستماع… ارفع إصبعك للإنهاء.</string>
+    <string name="conversation_permission">اسمح باستخدام الميكروفون لتتحدث.</string>
+    <string name="conversation_listening">أستمع إليك. ارفع إصبعك عند الانتهاء.</string>
     <string name="conversation_finishing">جارٍ إكمال النسخ النصي…</string>
     <string name="conversation_translating">جارٍ الترجمة…</string>
-    <string name="conversation_asr_unavailable">اضبط محرك التعرف على الكلام في إعدادات BiBi.</string>
-    <string name="conversation_recording_failed">تعذر تسجيل الصوت. اضغط مع الاستمرار على الميكروفون للمحاولة مجددًا.</string>
-    <string name="conversation_recognition_failed">تعذر التعرف على الكلام. تحقق من إعدادات التعرف على الكلام وحاول مجددًا.</string>
-    <string name="conversation_transcribe_timeout">انتهت مهلة النسخ النصي. اضغط مع الاستمرار على الميكروفون للمحاولة مجددًا.</string>
-    <string name="conversation_no_speech">لم يتم التعرف على أي كلام. اضغط مع الاستمرار على الميكروفون للمحاولة مجددًا.</string>
-    <string name="conversation_translation_failed">تعذرت الترجمة. تحقق من الاتصال أو حزم اللغات التي نزّلتها.</string>
+    <string name="conversation_asr_unavailable">اضبط التعرّف على الكلام في إعدادات BiBi.</string>
+    <string name="conversation_recording_failed">تعذّر التسجيل. حاول مرة أخرى.</string>
+    <string name="conversation_recognition_failed">تعذّر التعرّف على الكلام. تحقق من الإعدادات.</string>
+    <string name="conversation_transcribe_timeout">استغرق تحويل الكلام إلى نص وقتًا طويلًا. حاول مجددًا.</string>
+    <string name="conversation_no_speech">لم نلتقط كلامًا. حاول مرة أخرى.</string>
+    <string name="conversation_translation_failed">تعذّرت الترجمة. تحقق من الاتصال أو اللغات المحمّلة.</string>
     <string name="conversation_retry">إعادة محاولة الترجمة</string>
     <string name="conversation_options">إعدادات المحادثة</string>
     <string name="conversation_refine">تنقيح النص بالذكاء الاصطناعي</string>
     <string name="conversation_refining">جارٍ تنقيح النص…</string>
-    <string name="conversation_refine_fallback">تعذّر تنقيح النص بالذكاء الاصطناعي. سيُستخدم النص الأصلي.</string>
+    <string name="conversation_refine_fallback">نعرض النص الأصلي.</string>
+    <string name="conversation_audio_level">مستوى صوت الميكروفون</string>
+    <string name="conversation_live_text">عرض النص أثناء الكلام</string>
+    <string name="conversation_live_text_helper">يظهر مستوى الصوت عندما يكون النص مخفيًا.</string>
+    <string name="conversation_live_text_delay">تأخير عرض النص (بالثواني)</string>
+    <string name="conversation_live_text_delay_helper">أدخل 0 لعرض النص فورًا.</string>
 </resources>

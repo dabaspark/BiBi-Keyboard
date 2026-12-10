@@ -1,23 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="conversation_hold_instruction">Mantén pulsado tu micrófono para hablar. Suéltalo para terminar.</string>
-    <string name="conversation_language_mismatch">El habla no coincidió con el idioma del micrófono. Comprueba el idioma y vuelve a intentarlo.</string>
+    <string name="conversation_hold_instruction">Mantén pulsado para hablar. Suelta al terminar.</string>
+    <string name="conversation_language_mismatch">Comprueba el idioma encima del micrófono y vuelve a intentarlo.</string>
     <string name="conversation_swap_languages">Intercambiar idiomas</string>
     <string name="conversation_mic_cd">Micrófono de %1$s</string>
     <string name="conversation_clear">Borrar conversación</string>
-    <string name="conversation_permission">Permite el acceso al micrófono para grabar la conversación.</string>
-    <string name="conversation_listening">Escuchando… Suelta para terminar.</string>
+    <string name="conversation_permission">Permite el acceso al micrófono para hablar.</string>
+    <string name="conversation_listening">Escuchando. Suelta al terminar.</string>
     <string name="conversation_finishing">Terminando la transcripción…</string>
     <string name="conversation_translating">Traduciendo…</string>
-    <string name="conversation_asr_unavailable">Configura un motor de reconocimiento de voz en los ajustes de BiBi.</string>
-    <string name="conversation_recording_failed">No se pudo grabar el audio. Mantén pulsado un micrófono para volver a intentarlo.</string>
-    <string name="conversation_recognition_failed">Falló el reconocimiento de voz. Revisa los ajustes y vuelve a intentarlo.</string>
-    <string name="conversation_transcribe_timeout">La transcripción tardó demasiado. Mantén pulsado un micrófono para volver a intentarlo.</string>
-    <string name="conversation_no_speech">No se detectó voz. Mantén pulsado un micrófono para volver a intentarlo.</string>
-    <string name="conversation_translation_failed">No se pudo traducir. Revisa la conexión o los paquetes de idiomas descargados.</string>
+    <string name="conversation_asr_unavailable">Configura el reconocimiento de voz en BiBi.</string>
+    <string name="conversation_recording_failed">No se pudo grabar. Inténtalo de nuevo.</string>
+    <string name="conversation_recognition_failed">Falló el reconocimiento de voz. Revisa los ajustes.</string>
+    <string name="conversation_transcribe_timeout">La transcripción tardó demasiado. Inténtalo de nuevo.</string>
+    <string name="conversation_no_speech">No se detectó voz. Inténtalo de nuevo.</string>
+    <string name="conversation_translation_failed">No se pudo traducir. Revisa la conexión o los idiomas descargados.</string>
     <string name="conversation_retry">Reintentar traducción</string>
     <string name="conversation_options">Ajustes de conversación</string>
     <string name="conversation_refine">Pulir la transcripción con IA</string>
     <string name="conversation_refining">Puliendo la transcripción…</string>
-    <string name="conversation_refine_fallback">La corrección con IA no estaba disponible. Se usa la transcripción original.</string>
+    <string name="conversation_refine_fallback">Se usa la transcripción original.</string>
+    <string name="conversation_audio_level">Nivel del micrófono</string>
 </resources>

@@ -13,9 +13,13 @@ This Android fork of [BiBi Keyboard](https://github.com/BryceWG/BiBi-Keyboard) a
 
 The instructions stay visible above the language buttons and appear in both selected languages. The gear opens **Conversation settings** in the BiBi interface language.
 
+In **Conversation settings**, turn **Show live text** off to see the microphone level while recording. Or keep it on and enter a delay in seconds to see the microphone level first, then the live transcript. The finished transcript and translation appear after you release the microphone.
+
 The conversation page uses the providers configured in BiBi’s **Speech Recognition Settings**, **Translation Settings**, and **AI Feature Settings**. A streaming speech engine can update the transcript while you speak. Online translation services such as Google Translate can translate partial results. Foxlet uses installed language packs and translates after you finish speaking.
 
 Supported DashScope models receive a language hint, and Soniox applies its strictest language preference for the selected microphone. BiBi checks whether the transcript uses the expected writing system. If neither recognition nor refinement yields a matching transcript, it prompts you to try again.
+
+Retry notices appear in one place outside the transcript. A repeated notice or a consecutive duplicate from the same speaker briefly highlights the existing item.
 
 In **Conversation settings**, turn **Refine transcript with AI** on or off and set a **Minimum text length** if you want to skip short turns. The app counts letters and digits. A value of 0 allows every transcript to be refined. BiBi sends the finished text to your configured LLM before translation. If refinement fails or times out, BiBi can translate the original transcript when it uses the expected writing system.
 

@@ -1,23 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="conversation_hold_instruction">마이크를 길게 눌러 말하세요. 손을 떼면 끝납니다.</string>
-    <string name="conversation_language_mismatch">말한 언어가 마이크의 설정과 맞지 않습니다. 언어를 확인하고 다시 시도하세요.</string>
+    <string name="conversation_hold_instruction">누른 채로 말하고, 다 말했으면 손을 떼세요.</string>
+    <string name="conversation_language_mismatch">마이크 위에 표시된 언어를 확인하고 다시 말해 보세요.</string>
     <string name="conversation_swap_languages">언어 바꾸기</string>
     <string name="conversation_mic_cd">%1$s 마이크</string>
     <string name="conversation_clear">대화 지우기</string>
-    <string name="conversation_permission">대화를 녹음하려면 마이크 접근을 허용하세요.</string>
-    <string name="conversation_listening">듣는 중… 손을 떼면 끝납니다.</string>
+    <string name="conversation_permission">말하려면 마이크 사용을 허용하세요.</string>
+    <string name="conversation_listening">듣고 있어요. 다 말했으면 손을 떼세요.</string>
     <string name="conversation_finishing">음성 인식을 마무리하는 중…</string>
     <string name="conversation_translating">번역 중…</string>
-    <string name="conversation_asr_unavailable">BiBi 설정에서 음성 인식 엔진을 설정하세요.</string>
-    <string name="conversation_recording_failed">녹음할 수 없습니다. 마이크를 길게 눌러 다시 시도하세요.</string>
-    <string name="conversation_recognition_failed">음성 인식에 실패했습니다. 음성 인식 설정을 확인하고 다시 시도하세요.</string>
-    <string name="conversation_transcribe_timeout">음성 인식 시간이 초과되었습니다. 마이크를 길게 눌러 다시 시도하세요.</string>
-    <string name="conversation_no_speech">인식된 음성이 없습니다. 마이크를 길게 눌러 다시 시도하세요.</string>
-    <string name="conversation_translation_failed">번역할 수 없습니다. 연결 상태나 다운로드한 언어 팩을 확인하세요.</string>
+    <string name="conversation_asr_unavailable">BiBi 설정에서 음성 인식을 설정하세요.</string>
+    <string name="conversation_recording_failed">녹음하지 못했어요. 다시 시도하세요.</string>
+    <string name="conversation_recognition_failed">음성 인식에 실패했어요. 설정을 확인하세요.</string>
+    <string name="conversation_transcribe_timeout">음성 인식 시간이 초과됐어요. 다시 시도하세요.</string>
+    <string name="conversation_no_speech">말소리가 감지되지 않았어요. 다시 말해 보세요.</string>
+    <string name="conversation_translation_failed">번역하지 못했어요. 연결 상태나 언어 팩을 확인하세요.</string>
     <string name="conversation_retry">번역 다시 시도</string>
     <string name="conversation_options">대화 설정</string>
     <string name="conversation_refine">AI로 음성 인식 결과 다듬기</string>
     <string name="conversation_refining">음성 인식 결과를 다듬는 중…</string>
-    <string name="conversation_refine_fallback">AI로 다듬을 수 없어 원래 음성 인식 결과를 사용합니다.</string>
+    <string name="conversation_refine_fallback">원래 음성 인식 결과를 사용합니다.</string>
+    <string name="conversation_audio_level">마이크 입력 레벨</string>
 </resources>
