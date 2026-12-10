@@ -1,3 +1,24 @@
+# BiBi Keyboard with Translate Conversation
+
+This Android fork of [BiBi Keyboard](https://github.com/BryceWG/BiBi-Keyboard) adds a two-way conversation page. Two speakers can take turns holding their microphone. Each message shows the original transcript above its translation.
+
+**[Download the APK](https://github.com/dabaspark/BiBi-Keyboard/releases/latest/download/BiBi-Keyboard-Translate-Conversation.apk)** · [Release notes](https://github.com/dabaspark/BiBi-Keyboard/releases/latest)
+
+## Install and use
+
+1. Download the APK on a 64-bit ARM phone running Android 8.0 or later. Open it to install the debug build alongside the official BiBi app.
+2. Configure a speech recognition provider in BiBi’s **Speech Recognition Settings**. If you already use BiBi, you can export your settings there and import them into the debug app.
+3. In the app, open **Smart → Translate Conversation**. Choose the two languages at the bottom of the page.
+4. Hold the microphone for the language you’re speaking, then release it to finish. If Android asks for microphone access, allow it and hold the button again.
+
+The conversation page uses your configured speech recognition engine. A streaming engine can update the transcript while you speak. The gear opens BiBi’s shared **Translation Settings**, where you can choose an online service such as Google Translate or use Foxlet with installed language packs. Foxlet translates after you finish speaking.
+
+The **Service** setting applies to both conversation and regular dictation. The **Enable translation** switch controls automatic translation of regular dictation. The conversation page uses the language pair shown at the bottom of its screen.
+
+To build the APK yourself, use JDK 21 and Android SDK platform `android-37.0`. Run `gradlew.bat :app:assembleDebug` on Windows or `./gradlew :app:assembleDebug` on macOS or Linux. Gradle writes the APK to `app/build/outputs/apk/debug/app-debug.apk`.
+
+---
+
 <div align="center">
 
 <a id="top"></a>
@@ -44,12 +65,6 @@
 </div>
 
 ---
-
-## 对话翻译
-
-此分支在应用首页的智能功能区新增了 **对话翻译**。在页面底部选择两种语言，按住所说语言下方的麦克风，松手结束。对话卡片会显示原文和译文。
-
-使用方法、翻译服务设置和调试版 APK 构建说明见 [Translate Conversation](README_EN.md#translate-conversation)。
 
 ## 📱 界面预览
 
