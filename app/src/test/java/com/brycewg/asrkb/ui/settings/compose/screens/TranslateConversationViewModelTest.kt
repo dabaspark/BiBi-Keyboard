@@ -351,16 +351,21 @@ class TranslateConversationViewModelTest {
             val first = record("My wife is here.")
             record("We just arrived.")
             val second = vm.uiState.value.messages.last()
-            vm.openCorrection(first)
+            assertNull(vm.startCorrectionRecording(first))
             assertNull(vm.uiState.value.correction)
 
             vm.setVoiceCorrection(true)
+            vm.setTapToRecord(true)
+            assertTrue(fixture.prefs.conversationTapToRecord)
             vm.selectLanguage(Side.A, "fr")
             vm.selectLanguage(Side.B, "ar")
-            vm.openCorrection(first)
-            val correction = requireNotNull(vm.startCorrectionRecording())
+            vm.toggleCorrectionRecording(first)
+            assertTrue(fixture.engines.last().isRunning)
             assertNull(vm.startRecording(Side.B))
-            vm.finishRecording(correction)
+            vm.toggleCorrectionRecording(second.id)
+            assertTrue(fixture.engines.last().isRunning)
+            vm.toggleCorrectionRecording(first)
+            assertFalse(fixture.engines.last().isRunning)
             fixture.engines.last().listener.onFinal("I meant husband, not wife.")
             runCurrent()
 
@@ -394,16 +399,15 @@ class TranslateConversationViewModelTest {
             val saved = vm.uiState.value.messages.single()
 
             vm.setVoiceCorrection(true)
-            vm.openCorrection(first)
-            val correction = requireNotNull(vm.startCorrectionRecording())
+            val correction = requireNotNull(vm.startCorrectionRecording(first))
             vm.finishRecording(correction)
             fixture.engines.last().listener.onFinal("I meant husband.")
             runCurrent()
 
             assertEquals(saved, vm.uiState.value.messages.single())
             assertEquals(R.string.conversation_correction_failed, vm.uiState.value.correction?.messageRes)
-            assertTrue(vm.startCorrectionRecording() != null)
-            vm.closeCorrection()
+            assertTrue(vm.startCorrectionRecording(first) != null)
+            vm.cancelRecording()
             fixture.engines.last().listener.onFinal("Late result")
             runCurrent()
             assertNull(vm.uiState.value.correction)
@@ -428,6 +432,7 @@ class TranslateConversationViewModelTest {
             conversationShowLiveText = true
             conversationLiveTextDelay = 0
             conversationVoiceCorrection = false
+            conversationTapToRecord = false
         }
         val engines = mutableListOf<FakeEngine>()
         val sourceLanguages = mutableListOf<String>()

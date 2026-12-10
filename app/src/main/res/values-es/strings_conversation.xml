@@ -22,10 +22,12 @@
     <string name="conversation_refine_fallback">Se usa la transcripción original.</string>
     <string name="conversation_audio_level">Nivel del micrófono</string>
     <string name="conversation_correction">Corregir este mensaje</string>
-    <string name="conversation_correction_hint">Mantén pulsado el micrófono y di qué hay que corregir.</string>
+    <string name="conversation_correction_hint">Mantén pulsado el lápiz y di qué hay que corregir.</string>
+    <string name="conversation_correction_tap_hint">Toca el lápiz, di qué hay que corregir y vuelve a tocarlo.</string>
     <string name="conversation_correcting">Actualizando el mensaje…</string>
     <string name="conversation_correction_no_ai">Configura un proveedor de IA en los ajustes de BiBi.</string>
     <string name="conversation_correction_failed">No se pudo actualizar el mensaje. Inténtalo de nuevo.</string>
     <string name="conversation_correction_unchanged">El texto sigue igual. Di qué hay que corregir con más detalle.</string>
-    <string name="conversation_correction_close">Cerrar</string>
+    <string name="conversation_tap_instruction">Toca el micrófono para empezar. Tócalo de nuevo para parar.</string>
+    <string name="conversation_tap_listening">Grabando. Toca de nuevo para parar.</string>
 </resources>

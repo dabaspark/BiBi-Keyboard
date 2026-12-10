@@ -87,9 +87,11 @@ internal class TranslateConversationViewModel(
 
     data class Correction(
         val turn: Utterance,
-        val phase: CorrectionPhase = CorrectionPhase.Ready,
+        val phase: CorrectionPhase,
         @param:StringRes val messageRes: Int? = null
-    )
+    ) {
+        val isBusy: Boolean get() = phase != CorrectionPhase.Ready
+    }
 
     data class Notice(val turnId: Long, @param:StringRes val textRes: Int, val detail: String?, val revision: Long)
 
@@ -103,6 +105,7 @@ internal class TranslateConversationViewModel(
         val showLiveText: Boolean,
         val liveTextDelaySeconds: Int,
         val voiceCorrectionEnabled: Boolean,
+        val tapToRecord: Boolean,
         val pickerSide: Side? = null,
         val messages: List<Utterance> = emptyList(),
         val activeSide: Side? = null,
@@ -121,7 +124,8 @@ internal class TranslateConversationViewModel(
             refineMinimumChars = prefs.conversationRefineMinimumChars,
             showLiveText = prefs.conversationShowLiveText,
             liveTextDelaySeconds = prefs.conversationLiveTextDelay,
-            voiceCorrectionEnabled = prefs.conversationVoiceCorrection
+            voiceCorrectionEnabled = prefs.conversationVoiceCorrection,
+            tapToRecord = prefs.conversationTapToRecord
         )
     )
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
@@ -192,37 +196,37 @@ internal class TranslateConversationViewModel(
         _uiState.update { it.copy(voiceCorrectionEnabled = enabled) }
     }
 
-    fun openCorrection(id: Long) {
-        val state = _uiState.value
-        if (!state.voiceCorrectionEnabled || state.correction != null || recording != null) return
-        val turn = message(id)?.takeIf { it.canCorrect } ?: return
-        val messageRes = if (canRefine()) null else R.string.conversation_correction_no_ai
-        _uiState.update { it.copy(correction = Correction(turn, messageRes = messageRes)) }
+    fun setTapToRecord(enabled: Boolean) {
+        prefs.conversationTapToRecord = enabled
+        _uiState.update { it.copy(tapToRecord = enabled) }
     }
 
-    fun closeCorrection() {
+    private fun closeCorrection() {
         if (recording?.isCorrection == true) releaseRecording()
         correctionJob?.cancel()
         correctionJob = null
         _uiState.update { it.copy(correction = null) }
     }
 
-    fun startCorrectionRecording(): Long? {
-        val correction = _uiState.value.correction ?: return null
-        if (recording != null || correction.phase != CorrectionPhase.Ready) return null
+    fun startCorrectionRecording(turnId: Long): Long? {
+        val state = _uiState.value
+        if (!state.voiceCorrectionEnabled || recording != null || state.correction?.isBusy == true) return null
+        val turn = message(turnId)?.takeIf { it.canCorrect } ?: return null
         if (!canRefine()) {
-            setCorrectionPhase(CorrectionPhase.Ready, R.string.conversation_correction_no_ai)
+            _uiState.update {
+                it.copy(correction = Correction(turn, CorrectionPhase.Ready, R.string.conversation_correction_no_ai))
+            }
             return null
         }
-        setCorrectionPhase(CorrectionPhase.Listening)
-        return startEngine(++nextId, correction.turn.source, isCorrection = true)?.id
+        _uiState.update { it.copy(correction = Correction(turn, CorrectionPhase.Listening)) }
+        return startEngine(++nextId, turn.source, isCorrection = true)?.id
     }
 
-    fun toggleCorrectionRecording() {
+    fun toggleCorrectionRecording(turnId: Long) {
         val session = recording
         if (session == null) {
-            startCorrectionRecording()
-        } else if (session.isCorrection) {
+            startCorrectionRecording(turnId)
+        } else if (session.isCorrection && _uiState.value.correction?.turn?.id == turnId) {
             finishRecording(session.id)
         }
     }
@@ -232,13 +236,6 @@ internal class TranslateConversationViewModel(
     }
 
     fun setMicrophonePermissionDenied(denied: Boolean) {
-        val correction = _uiState.value.correction
-        if (correction != null) {
-            if (denied || correction.messageRes == R.string.conversation_permission) {
-                setCorrectionPhase(correction.phase, if (denied) R.string.conversation_permission else null)
-            }
-            return
-        }
         if (denied) {
             showNotice(nextId, R.string.conversation_permission)
         } else {
@@ -250,7 +247,7 @@ internal class TranslateConversationViewModel(
 
     fun startRecording(side: Side): Long? {
         val state = _uiState.value
-        if (recording != null || state.correction != null) return null
+        if (recording != null || state.correction?.isBusy == true) return null
         val id = ++nextId
         val message = Utterance(
             id = id,
@@ -261,7 +258,13 @@ internal class TranslateConversationViewModel(
         )
         val immediatePreview = state.showLiveText && state.liveTextDelaySeconds == 0
         _uiState.update {
-            it.copy(messages = it.messages + message, activeSide = side, amplitude = 0f, livePreviewReady = immediatePreview)
+            it.copy(
+                messages = it.messages + message,
+                activeSide = side,
+                amplitude = 0f,
+                livePreviewReady = immediatePreview,
+                correction = null
+            )
         }
         val session = startEngine(id, message.source, isCorrection = false, immediatePreview = immediatePreview) ?: return null
         if (!session.finishing && state.showLiveText && !immediatePreview) {
@@ -507,7 +510,9 @@ internal class TranslateConversationViewModel(
     }
 
     fun retryTranslation(id: Long) {
-        if (_uiState.value.correction?.turn?.id == id || message(id)?.phase != Phase.TranslationFailed) return
+        val correction = _uiState.value.correction
+        if ((correction?.turn?.id == id && correction.isBusy) || message(id)?.phase != Phase.TranslationFailed) return
+        if (correction?.turn?.id == id) _uiState.update { it.copy(correction = null) }
         updateMessage(id) { it.copy(vendor = TranslationVendor.fromId(prefs.translationVendor)) }
         translateFinal(id)
     }
@@ -578,7 +583,8 @@ internal class TranslateConversationViewModel(
         val current = state.messages.getOrNull(index) ?: return
         val next = state.messages.getOrNull(index + 1)
         val duplicate = next?.takeIf {
-            it.id != state.correction?.turn?.id && it.matchesCompletedTurn(current, transcript)
+            val correction = state.correction
+            (it.id != correction?.turn?.id || !correction.isBusy) && it.matchesCompletedTurn(current, transcript)
         }
         val completedDuplicate = duplicate?.takeIf { it.phase == Phase.Done && phase == Phase.TranslationFailed }
         val finalPhase = completedDuplicate?.phase ?: phase

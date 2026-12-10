@@ -768,6 +768,10 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_CONVERSATION_VOICE_CORRECTION, false)
         set(value) = sp.edit { putBoolean(KEY_CONVERSATION_VOICE_CORRECTION, value) }
 
+    var conversationTapToRecord: Boolean
+        get() = sp.getBoolean(KEY_CONVERSATION_TAP_TO_RECORD, false)
+        set(value) = sp.edit { putBoolean(KEY_CONVERSATION_TAP_TO_RECORD, value) }
+
     var postProcessEnabled: Boolean
         get() = sp.getBoolean(KEY_POSTPROC_ENABLED, false)
         set(value) = sp.edit { putBoolean(KEY_POSTPROC_ENABLED, value) }

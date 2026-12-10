@@ -29,12 +29,16 @@
     <string name="conversation_live_text_delay">Live text delay (seconds)</string>
     <string name="conversation_live_text_delay_helper">Enter 0 to show text right away.</string>
     <string name="conversation_correction">Correct this turn</string>
-    <string name="conversation_correction_hint">Hold the mic and say what to change.</string>
+    <string name="conversation_correction_hint">Hold the pen and say what to fix.</string>
+    <string name="conversation_correction_tap_hint">Tap the pen, say what to fix, then tap again.</string>
     <string name="conversation_correcting">Updating this turn…</string>
     <string name="conversation_correction_no_ai">Set up an AI provider in BiBi settings.</string>
     <string name="conversation_correction_failed">Couldn’t update this turn. Try again.</string>
     <string name="conversation_correction_unchanged">No change made. Say more about what to fix.</string>
-    <string name="conversation_correction_close">Close</string>
     <string name="conversation_voice_correction">Correct past turns by voice</string>
-    <string name="conversation_voice_correction_helper">Tap a turn to speak a correction.</string>
+    <string name="conversation_voice_correction_helper">Use the pen on a turn to correct it by voice.</string>
+    <string name="conversation_tap_to_record">Tap to start and stop recording</string>
+    <string name="conversation_tap_to_record_helper">Works with the conversation microphones and the correction pen.</string>
+    <string name="conversation_tap_instruction">Tap a mic to start. Tap it again to stop.</string>
+    <string name="conversation_tap_listening">Recording. Tap again to stop.</string>
 </resources>

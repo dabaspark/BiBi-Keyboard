@@ -44,6 +44,17 @@ internal fun TranslateConversationSettingsScreen(uiMode: BibiUiMode, onBack: () 
         ) {
             SettingsSectionContainer(uiMode = uiMode, titleRes = null) {
                 AiSwitchPreference(
+                    id = "conversation_tap_to_record",
+                    titleRes = R.string.conversation_tap_to_record,
+                    checked = state.tapToRecord,
+                    summaryRes = R.string.conversation_tap_to_record_helper,
+                    index = 0,
+                    count = 1,
+                    onCheckedChange = viewModel::setTapToRecord
+                )
+            }
+            SettingsSectionContainer(uiMode = uiMode, titleRes = null) {
+                AiSwitchPreference(
                     id = "conversation_show_live_text",
                     titleRes = R.string.conversation_live_text,
                     checked = state.showLiveText,

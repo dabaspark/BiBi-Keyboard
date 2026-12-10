@@ -28,12 +28,16 @@
     <string name="conversation_live_text_delay">表示までの時間（秒）</string>
     <string name="conversation_live_text_delay_helper">すぐに表示するには 0 を入力してください。</string>
     <string name="conversation_correction">この発言を修正</string>
-    <string name="conversation_correction_hint">マイクを押したまま、直したい箇所と正しい内容を話してください。</string>
+    <string name="conversation_correction_hint">ペンを押したまま、どこをどう直すか話してください。</string>
+    <string name="conversation_correction_tap_hint">ペンをタップして修正内容を話し、もう一度タップして停止します。</string>
     <string name="conversation_correcting">発言を更新しています…</string>
     <string name="conversation_correction_no_ai">BiBiの設定でAIサービスを設定してください。</string>
     <string name="conversation_correction_failed">発言を更新できませんでした。もう一度お試しください。</string>
     <string name="conversation_correction_unchanged">修正されませんでした。どこをどう直すか、詳しく話してください。</string>
-    <string name="conversation_correction_close">閉じる</string>
     <string name="conversation_voice_correction">過去の発言を音声で修正</string>
-    <string name="conversation_voice_correction_helper">発言をタップして音声で修正します。</string>
+    <string name="conversation_voice_correction_helper">発言の横にあるペンで、内容を音声で修正します。</string>
+    <string name="conversation_tap_to_record">タップで録音を開始・停止</string>
+    <string name="conversation_tap_to_record_helper">会話のマイクと修正用のペンに適用されます。</string>
+    <string name="conversation_tap_instruction">マイクをタップして録音を開始し、もう一度タップして停止します。</string>
+    <string name="conversation_tap_listening">録音中。もう一度タップすると停止します。</string>
 </resources>

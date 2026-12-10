@@ -25,6 +25,7 @@ internal const val KEY_CONVERSATION_REFINE_MINIMUM_CHARS = "conversation_refine_
 internal const val KEY_CONVERSATION_SHOW_LIVE_TEXT = "conversation_show_live_text"
 internal const val KEY_CONVERSATION_LIVE_TEXT_DELAY = "conversation_live_text_delay_seconds"
 internal const val KEY_CONVERSATION_VOICE_CORRECTION = "conversation_voice_correction"
+internal const val KEY_CONVERSATION_TAP_TO_RECORD = "conversation_tap_to_record"
 internal const val KEY_APP_KEY = "app_key"
 internal const val KEY_ACCESS_KEY = "access_key"
 internal const val KEY_TRIM_FINAL_TRAILING_PUNCT = "trim_final_trailing_punct"

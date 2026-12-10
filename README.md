@@ -13,6 +13,8 @@ This Android fork of [BiBi Keyboard](https://github.com/BryceWG/BiBi-Keyboard) a
 
 The instructions stay visible above the language buttons and appear in both selected languages. The gear opens **Conversation settings** in the BiBi interface language.
 
+Turn on **Tap to start and stop recording** in **Conversation settings** to tap once to start and again to stop. This works with both microphones and the correction pen.
+
 In **Conversation settings**, turn **Show live text** off to see the microphone level while recording. Or keep it on and enter a delay in seconds to see the microphone level first, then the live transcript. The finished transcript and translation appear after you release the microphone.
 
 The conversation page uses the providers configured in BiBi’s **Speech Recognition Settings**, **Translation Settings**, and **AI Feature Settings**. A streaming speech engine can update the transcript while you speak. Online translation services such as Google Translate can translate partial results. Foxlet uses installed language packs and translates after you finish speaking.
@@ -25,7 +27,7 @@ In **Conversation settings**, turn **Refine transcript with AI** on or off and s
 
 The **Service** setting applies to both conversation and regular dictation. The **Enable translation** switch controls automatic translation of regular dictation. The conversation page uses the language pair shown at the bottom of its screen.
 
-To fix a speech recognition mistake, turn on **Correct past turns by voice** in **Conversation settings**. Tap a completed turn, hold its microphone, and say what to change in the original language. For example, “I said husband, not wife.” BiBi sends the original transcript and your spoken correction to the provider in **AI Feature Settings**, then updates that turn and translates it again into its original target language. If the correction fails, you can try again from the same turn.
+To fix a speech recognition mistake, turn on **Correct past turns by voice** in **Conversation settings**. Hold the pen next to a completed turn, say what to change in the original language, and release. For example, “I said husband, not wife.” If tap mode is on, tap the pen once to start and again to stop. BiBi sends the original transcript and your spoken correction to the provider in **AI Feature Settings**, then updates that turn and translates it again into its original target language. If the correction fails, you can try again from the same turn.
 
 To build the APK yourself, use JDK 21 and Android SDK platform `android-37.0`. Run `gradlew.bat :app:assembleDebug` on Windows or `./gradlew :app:assembleDebug` on macOS or Linux. Gradle writes the APK to `app/build/outputs/apk/debug/app-debug.apk`.
 

@@ -22,10 +22,12 @@
     <string name="conversation_refine_fallback">Das ursprüngliche Transkript wird verwendet.</string>
     <string name="conversation_audio_level">Mikrofonpegel</string>
     <string name="conversation_correction">Beitrag korrigieren</string>
-    <string name="conversation_correction_hint">Halte das Mikrofon gedrückt und sag, was geändert werden soll.</string>
+    <string name="conversation_correction_hint">Halte das Stiftsymbol gedrückt und sag, was du korrigieren möchtest.</string>
+    <string name="conversation_correction_tap_hint">Tippe auf den Stift, sag, was du korrigieren möchtest, und tippe erneut.</string>
     <string name="conversation_correcting">Beitrag wird aktualisiert …</string>
     <string name="conversation_correction_no_ai">Richte in den BiBi-Einstellungen einen KI-Anbieter ein.</string>
     <string name="conversation_correction_failed">Der Beitrag konnte nicht aktualisiert werden. Versuch es erneut.</string>
     <string name="conversation_correction_unchanged">Der Text ist unverändert. Sag genauer, was geändert werden soll.</string>
-    <string name="conversation_correction_close">Schließen</string>
+    <string name="conversation_tap_instruction">Tippe zum Starten aufs Mikrofon. Tippe zum Beenden erneut darauf.</string>
+    <string name="conversation_tap_listening">Aufnahme läuft. Tippe zum Beenden erneut.</string>
 </resources>

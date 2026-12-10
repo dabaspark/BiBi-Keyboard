@@ -53,8 +53,8 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.UnfoldMore
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -62,7 +62,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -87,6 +86,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -111,10 +111,10 @@ import com.brycewg.asrkb.ui.settings.compose.core.BibiUiMode
 import com.brycewg.asrkb.ui.settings.compose.core.LocalSettingsHapticTap
 import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Correction
 import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.CorrectionPhase
-import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Highlight
 import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Notice
 import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Phase
 import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Side
+import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.UiState
 import com.brycewg.asrkb.ui.settings.compose.screens.TranslateConversationViewModel.Utterance
 import java.util.Locale
 import kotlin.math.abs
@@ -218,13 +218,11 @@ internal fun TranslateConversationScreen(
                         uiMode,
                         languages,
                         visibleMessages,
-                        state.highlight,
-                        state.voiceCorrectionEnabled &&
-                            state.messages.none {
-                                it.phase == Phase.Listening || it.phase == Phase.Finishing
-                            },
-                        viewModel::retryTranslation,
-                        viewModel::openCorrection
+                        state,
+                        onRetry = viewModel::retryTranslation,
+                        onCorrectionDown = { id -> if (canRecord()) viewModel.startCorrectionRecording(id) else null },
+                        onCorrectionUp = viewModel::finishRecording,
+                        onCorrectionAction = { id -> if (canRecord()) viewModel.toggleCorrectionRecording(id) }
                     )
                 }
             }
@@ -239,85 +237,6 @@ internal fun TranslateConversationScreen(
             }
         }
     }
-    state.correction?.let { correction ->
-        ConversationCorrectionDialog(
-            correction = correction,
-            amplitude = state.amplitude,
-            onClose = viewModel::closeCorrection,
-            onMicDown = { if (canRecord()) viewModel.startCorrectionRecording() else null },
-            onMicUp = viewModel::finishRecording,
-            onMicAction = { if (canRecord()) viewModel.toggleCorrectionRecording() }
-        )
-    }
-}
-
-@Composable
-private fun ConversationCorrectionDialog(
-    correction: Correction,
-    amplitude: Float,
-    onClose: () -> Unit,
-    onMicDown: () -> Long?,
-    onMicUp: (Long) -> Unit,
-    onMicAction: () -> Unit
-) {
-    val turn = correction.turn
-    val languages = rememberConversationLanguages(turn.source, turn.target)
-    val phase = correction.phase
-    val status = when (phase) {
-        CorrectionPhase.Ready -> correction.messageRes
-        CorrectionPhase.Listening -> null
-        CorrectionPhase.Finishing -> R.string.conversation_finishing
-        CorrectionPhase.Updating -> R.string.conversation_correcting
-    }
-    val tint = if (turn.side == Side.A) ConversationBlue else ConversationGreen
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { ConversationGuidance(BibiUiMode.Material, languages, R.string.conversation_correction, bold = true) },
-        text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(turn.original, maxLines = 4, overflow = TextOverflow.Ellipsis)
-                ConversationGuidance(BibiUiMode.Material, languages, R.string.conversation_correction_hint)
-                val canUseMic = (phase == CorrectionPhase.Ready && status != R.string.conversation_correction_no_ai) ||
-                    phase == CorrectionPhase.Listening
-                if (canUseMic) {
-                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        ConversationMicButton(
-                            color = tint,
-                            description = languages.microphoneDescription(turn.source),
-                            recordingDescription = languages.description(R.string.conversation_listening),
-                            active = phase == CorrectionPhase.Listening,
-                            amplitude = amplitude,
-                            onDown = onMicDown,
-                            onUp = onMicUp,
-                            onAction = onMicAction
-                        )
-                        ConversationAudioLevel(
-                            amplitude,
-                            tint,
-                            languages.description(R.string.conversation_audio_level)
-                        )
-                    }
-                }
-                if (status != null) {
-                    ConversationGuidance(
-                        BibiUiMode.Material,
-                        languages,
-                        status,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        secondary = true
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onClose) {
-                ConversationGuidance(BibiUiMode.Material, languages, R.string.conversation_correction_close)
-            }
-        }
-    )
 }
 
 @Composable
@@ -338,11 +257,14 @@ private fun ConversationTranscript(
     uiMode: BibiUiMode,
     languages: ConversationLanguages,
     messages: List<Utterance>,
-    highlight: Highlight?,
-    showCorrection: Boolean,
+    state: UiState,
     onRetry: (Long) -> Unit,
-    onCorrect: (Long) -> Unit
+    onCorrectionDown: (Long) -> Long?,
+    onCorrectionUp: (Long) -> Unit,
+    onCorrectionAction: (Long) -> Unit
 ) {
+    val highlight = state.highlight
+    val ordinaryRecording = state.messages.any { it.phase == Phase.Listening || it.phase == Phase.Finishing }
     val listState = rememberLazyListState()
     val lastMessage = messages.last()
     var previousLastId by remember { mutableLongStateOf(-1L) }
@@ -372,13 +294,32 @@ private fun ConversationTranscript(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(messages, key = { it.id }) { message ->
+            val correction = state.correction?.takeIf { it.turn.id == message.id }
             ConversationCard(
                 uiMode,
                 languages,
                 message,
                 highlight?.takeIf { it.turnId == message.id }?.revision,
-                onCorrect = if (showCorrection && message.canCorrect) ({ onCorrect(message.id) }) else null,
-                onRetry = onRetry
+                correction = correction,
+                onRetry = onRetry,
+                correctionButton = {
+                    if (state.voiceCorrectionEnabled && message.canCorrect) {
+                        val listening = correction?.phase == CorrectionPhase.Listening
+                        val canCorrect = !ordinaryRecording && state.correction?.isBusy != true
+                        val turnLanguages = rememberConversationLanguages(message.source, message.target)
+                        ConversationCorrectionButton(
+                            uiMode = uiMode,
+                            languages = turnLanguages,
+                            tapToRecord = state.tapToRecord,
+                            enabled = canCorrect || listening,
+                            active = listening,
+                            amplitude = if (listening) state.amplitude else 0f,
+                            onDown = { onCorrectionDown(message.id) },
+                            onUp = onCorrectionUp,
+                            onAction = { onCorrectionAction(message.id) }
+                        )
+                    }
+                }
             )
         }
     }
@@ -390,8 +331,9 @@ private fun ConversationCard(
     languages: ConversationLanguages,
     message: Utterance,
     highlightRevision: Long?,
-    onCorrect: (() -> Unit)?,
-    onRetry: (Long) -> Unit
+    correction: Correction?,
+    onRetry: (Long) -> Unit,
+    correctionButton: @Composable () -> Unit
 ) {
     val tint = if (message.side == Side.A) ConversationBlue else ConversationGreen
     val emphasis = conversationEmphasis(highlightRevision)
@@ -402,30 +344,17 @@ private fun ConversationCard(
         Phase.TranslationFailed -> R.string.conversation_translation_failed
         Phase.Listening, Phase.Done -> null
     }
-    val shape = RoundedCornerShape(18.dp)
-    val correctionAction = if (onCorrect != null) {
-        val turnLanguages = rememberConversationLanguages(message.source, message.target)
-        Modifier.clickable(
-            role = Role.Button,
-            onClickLabel = turnLanguages.description(R.string.conversation_correction),
-            onClick = onCorrect
-        )
-    } else {
-        Modifier
-    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(tint.copy(alpha = 0.16f + emphasis))
-            .then(correctionAction)
+            .background(tint.copy(alpha = 0.16f + emphasis), RoundedCornerShape(18.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (message.original.isNotBlank()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { ConversationText(uiMode, message.original) }
-                if (onCorrect != null) ConversationIcon(uiMode, Icons.Rounded.Edit, conversationSecondaryColor(uiMode), 16.dp)
+                correctionButton()
             }
         }
         if (message.translation.isNotBlank()) {
@@ -433,7 +362,7 @@ private fun ConversationCard(
             ConversationText(uiMode, message.translation, bold = true)
         }
         if (status != null) ConversationGuidance(uiMode, languages, status, secondary = true)
-        if (message.phase == Phase.TranslationFailed) {
+        if (message.phase == Phase.TranslationFailed && correction?.isBusy != true) {
             ConversationGuidance(
                 uiMode,
                 languages,
@@ -445,6 +374,59 @@ private fun ConversationCard(
                 bold = true
             )
         }
+        val correctionStatus = when (correction?.phase) {
+            CorrectionPhase.Finishing, CorrectionPhase.Updating -> R.string.conversation_correcting
+            CorrectionPhase.Ready -> correction.messageRes
+            CorrectionPhase.Listening, null -> null
+        }
+        if (correctionStatus != null) {
+            ConversationGuidance(
+                uiMode,
+                rememberConversationLanguages(message.source, message.target),
+                correctionStatus,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                secondary = true
+            )
+        }
+    }
+}
+
+@Composable
+private fun ConversationCorrectionButton(
+    uiMode: BibiUiMode,
+    languages: ConversationLanguages,
+    tapToRecord: Boolean,
+    enabled: Boolean,
+    active: Boolean,
+    amplitude: Float,
+    onDown: () -> Long?,
+    onUp: (Long) -> Unit,
+    onAction: () -> Unit
+) {
+    val level by animateFloatAsState(amplitude, animationSpec = tween(100), label = "Correction audio level")
+    val ink = conversationSecondaryColor(uiMode)
+    val color = if (active) ink else ink.copy(alpha = if (enabled) 0.9f else 0.45f)
+    val listeningRes = if (tapToRecord) R.string.conversation_tap_listening else R.string.conversation_listening
+    val hintRes = if (tapToRecord) R.string.conversation_correction_tap_hint else R.string.conversation_correction_hint
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .semantics { contentDescription = languages.description(R.string.conversation_correction) }
+            .conversationRecordingGesture(
+                tapToRecord,
+                enabled,
+                if (active) languages.description(listeningRes) else null,
+                languages.description(hintRes),
+                onDown,
+                onUp,
+                onAction
+            )
+            .drawBehind {
+                if (active) drawCircle(ink.copy(alpha = 0.14f + 0.21f * level), (15f + 5f * level).dp.toPx())
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        ConversationIcon(uiMode, if (active && tapToRecord) Icons.Rounded.Stop else Icons.Rounded.Edit, color, 19.dp)
     }
 }
 
@@ -516,6 +498,9 @@ private fun ConversationControlBar(
 ) {
     val haptic = LocalSettingsHapticTap.current
     val swapDescription = languages.description(R.string.conversation_swap_languages)
+    val instruction = if (state.tapToRecord) R.string.conversation_tap_instruction else R.string.conversation_hold_instruction
+    val listening = if (state.tapToRecord) R.string.conversation_tap_listening else R.string.conversation_listening
+    val micEnabled = state.correction?.isBusy != true
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -526,7 +511,7 @@ private fun ConversationControlBar(
         ConversationGuidance(
             uiMode,
             languages,
-            R.string.conversation_hold_instruction,
+            instruction,
             modifier = Modifier
                 .fillMaxWidth()
                 .background(conversationSecondaryColor(uiMode).copy(alpha = 0.12f), RoundedCornerShape(16.dp))
@@ -581,7 +566,9 @@ private fun ConversationControlBar(
             ConversationMicButton(
                 color = ConversationBlue,
                 description = languages.microphoneDescription(state.langA),
-                recordingDescription = languages.description(R.string.conversation_listening),
+                recordingDescription = languages.description(listening),
+                tapToRecord = state.tapToRecord,
+                enabled = micEnabled,
                 active = state.activeSide == Side.A,
                 amplitude = state.amplitude,
                 onDown = { onMicDown(Side.A) },
@@ -591,7 +578,9 @@ private fun ConversationControlBar(
             ConversationMicButton(
                 color = ConversationGreen,
                 description = languages.microphoneDescription(state.langB),
-                recordingDescription = languages.description(R.string.conversation_listening),
+                recordingDescription = languages.description(listening),
+                tapToRecord = state.tapToRecord,
+                enabled = micEnabled,
                 active = state.activeSide == Side.B,
                 amplitude = state.amplitude,
                 onDown = { onMicDown(Side.B) },
@@ -714,16 +703,14 @@ private fun ConversationMicButton(
     color: Color,
     description: String,
     recordingDescription: String,
+    tapToRecord: Boolean,
+    enabled: Boolean,
     active: Boolean,
     amplitude: Float,
     onDown: () -> Long?,
     onUp: (Long) -> Unit,
     onAction: () -> Unit
 ) {
-    val haptic = LocalSettingsHapticTap.current
-    val currentDown by rememberUpdatedState(onDown)
-    val currentUp by rememberUpdatedState(onUp)
-    val currentHaptic by rememberUpdatedState(haptic)
     val pulse = if (active) {
         rememberInfiniteTransition(label = "Recording halo").animateFloat(
             initialValue = 0f,
@@ -737,26 +724,15 @@ private fun ConversationMicButton(
     Box(
         modifier = Modifier
             .size(96.dp)
-            .semantics {
-                role = Role.Button
-                if (active) stateDescription = recordingDescription
-                onClick {
-                    haptic()
-                    onAction()
-                    true
-                }
-            }
-            .pointerInput(Unit) {
-                detectTapGestures(onPress = {
-                    currentHaptic()
-                    val id = currentDown()
-                    try {
-                        tryAwaitRelease()
-                    } finally {
-                        if (id != null) currentUp(id)
-                    }
-                })
-            }
+            .conversationRecordingGesture(
+                tapToRecord,
+                enabled,
+                recordingDescription.takeIf { active },
+                null,
+                onDown,
+                onUp,
+                onAction
+            )
             .drawBehind {
                 if (pulse != null) {
                     drawCircle(color.copy(alpha = 0.22f), radius = 46.dp.toPx())
@@ -771,15 +747,63 @@ private fun ConversationMicButton(
         contentAlignment = Alignment.Center
     ) {
         Box(
-            modifier = Modifier.size(76.dp).background(color, CircleShape),
+            modifier = Modifier.size(76.dp).background(color.copy(alpha = if (enabled) 1f else 0.45f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                Icons.Rounded.Mic,
+                if (tapToRecord && active) Icons.Rounded.Stop else Icons.Rounded.Mic,
                 contentDescription = description,
                 tint = Color.White,
                 modifier = Modifier.size(34.dp)
             )
+        }
+    }
+}
+
+@Composable
+private fun Modifier.conversationRecordingGesture(
+    tapToRecord: Boolean,
+    enabled: Boolean,
+    recordingDescription: String?,
+    clickLabel: String?,
+    onDown: () -> Long?,
+    onUp: (Long) -> Unit,
+    onAction: () -> Unit
+): Modifier {
+    val haptic = LocalSettingsHapticTap.current
+    val currentDown by rememberUpdatedState(onDown)
+    val currentUp by rememberUpdatedState(onUp)
+    val currentAction by rememberUpdatedState(onAction)
+    val currentHaptic by rememberUpdatedState(haptic)
+    return semantics {
+        role = Role.Button
+        if (recordingDescription != null) stateDescription = recordingDescription
+        if (enabled) {
+            onClick(label = clickLabel) {
+                haptic()
+                onAction()
+                true
+            }
+        } else {
+            disabled()
+        }
+    }.pointerInput(tapToRecord, enabled) {
+        if (!enabled) return@pointerInput
+        if (tapToRecord) {
+            detectTapGestures(onTap = {
+                currentHaptic()
+                currentAction()
+            })
+        } else {
+            detectTapGestures(onPress = {
+                currentHaptic()
+                val id = currentDown()
+                try {
+                    tryAwaitRelease()
+                } finally {
+                    if (id != null) currentUp(id)
+                }
+            })
         }
     }
 }

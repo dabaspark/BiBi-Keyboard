@@ -29,12 +29,16 @@
     <string name="conversation_live_text_delay">文字顯示延遲（秒）</string>
     <string name="conversation_live_text_delay_helper">輸入 0 即可立即顯示。</string>
     <string name="conversation_correction">修正這句話</string>
-    <string name="conversation_correction_hint">按住麥克風，說明哪裡有誤、應該怎麼改。</string>
+    <string name="conversation_correction_hint">按住鉛筆，說明哪裡有誤、應該怎麼改。</string>
+    <string name="conversation_correction_tap_hint">點一下鉛筆，說出要修改的內容，再點一下停止。</string>
     <string name="conversation_correcting">正在更新這句話…</string>
     <string name="conversation_correction_no_ai">請在 BiBi 設定中設定 AI 服務。</string>
     <string name="conversation_correction_failed">無法更新，請再試一次。</string>
     <string name="conversation_correction_unchanged">文字沒有變更。請更具體地說明要怎麼改。</string>
-    <string name="conversation_correction_close">關閉</string>
     <string name="conversation_voice_correction">用語音修正先前的發言</string>
-    <string name="conversation_voice_correction_helper">點一下發言，即可用語音修正。</string>
+    <string name="conversation_voice_correction_helper">使用發言旁的鉛筆按鈕進行語音修正。</string>
+    <string name="conversation_tap_to_record">點按開始及停止錄音</string>
+    <string name="conversation_tap_to_record_helper">適用於對話麥克風和語音修正的鉛筆按鈕。</string>
+    <string name="conversation_tap_instruction">點一下麥克風開始錄音，再點一下停止。</string>
+    <string name="conversation_tap_listening">正在錄音，再點一下停止。</string>
 </resources>
